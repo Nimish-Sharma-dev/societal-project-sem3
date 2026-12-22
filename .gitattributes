@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.glb binary
+*.png binary
+*.wasm binary
+*.task binary
+*.pt binary
+*.wav binary
+*.ps1 text eol=crlf

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "pendulum",
+      "titleKey": "modules.pendulum.title",
+      "descriptionKey": "modules.pendulum.description",
+      "model": "/modules/pendulum/model.glb",
+      "graph": "/modules/pendulum/graph.json",
+      "usesMechanics": true,
+      "defaultMode": "screen",
+      "ready": true
+    }
+  ]
+}

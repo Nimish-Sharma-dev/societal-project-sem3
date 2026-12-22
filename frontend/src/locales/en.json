@@ -1,0 +1,101 @@
+{
+  "app": {
+    "title": "Pepper's Ghost Physics Lab",
+    "subtitle": "Interactive 3D physics learning platform for laptop and phone.",
+    "offlineNote": "Runs locally after setup — no internet required during class.",
+    "backHome": "All Modules",
+    "loading": "Loading…",
+    "localServiceOnline": "Local AI ready",
+    "localServiceDegraded": "Local AI limited",
+    "localServiceOffline": "Local voice service unreachable (viewer & buttons still work)"
+  },
+  "home": {
+    "heading": "Physics Modules",
+    "openModule": "Open Simulation",
+    "loadError": "Could not load the module catalog.",
+    "empty": "No modules are available yet.",
+    "mechanicsBadge": "Physics engine",
+    "voiceBadge": "Voice tutor",
+    "hologramBadge": "Pepper's Ghost"
+  },
+  "modules": {
+    "pendulum": {
+      "title": "Simple Pendulum",
+      "description": "Explore how length, gravity, restoring force, and energy govern a swinging pendulum in 3D."
+    }
+  },
+  "modes": {
+    "screen": "Screen Mode",
+    "hologram": "Hologram Mode",
+    "hologramHint": "Single centred view on black for a single-sheet Pepper's Ghost box. Voice control only — hand gestures are off.",
+    "screenHint": "Black background with no camera preview shown. Pinch to stop, move an open palm to rotate, and move two hands apart or together to zoom.",
+    "verticalFlip": "Vertical Flip",
+    "flipOn": "Flip: On",
+    "flipOff": "Flip: Off",
+    "showControls": "Controls & Q&A",
+    "hideControls": "Hide Panel"
+  },
+  "controls": {
+    "heading": "Simulation Controls",
+    "rotateLeft": "Rotate Left",
+    "rotateRight": "Rotate Right",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "stop": "Stop",
+    "start": "Start",
+    "reset": "Reset",
+    "running": "Running",
+    "stopped": "Stopped",
+    "angleLabel": "Swing Angle",
+    "periodLabel": "Ideal Period",
+    "lastActionPrefix": "Action:"
+  },
+  "gestures": {
+    "toggleOn": "Hand Gestures: On",
+    "toggleOff": "Hand Gestures: Off",
+    "disabledInHologram": "Hand gestures are disabled in hologram mode.",
+    "starting": "Starting camera for gesture tracking (no video preview is shown)…",
+    "active": "Tracking gestures offscreen (camera feed hidden).",
+    "noHands": "Show one open palm to rotate, pinch to stop, or use two hands to zoom.",
+    "pinchStop": "Pinch detected — stopped",
+    "palmRotate": "Open palm — rotating",
+    "twoHandZoom": "Two hands — zooming",
+    "denied": "Camera permission denied or unavailable. Use buttons or voice instead.",
+    "assetMissing": "Local MediaPipe assets not found. Run scripts/setup_offline_assets.py while online to enable offline gestures.",
+    "unsupported": "Camera API is unavailable. On phones, open this app over HTTPS."
+  },
+  "voice": {
+    "heading": "Voice & Doubts",
+    "pushToTalk": "Hold or Tap to Speak",
+    "stopRecording": "Stop & Send",
+    "processing": "Thinking locally…",
+    "commandHint": "Commands: rotate left, rotate right, zoom in, zoom out, stop, start, reset.",
+    "questionHint": "Or ask a doubt about the open module.",
+    "youSaid": "You said",
+    "tutorAnswer": "Tutor",
+    "commandExecuted": "Command matched directly (LLM skipped)",
+    "groundedLabel": "Module graph",
+    "outOfScopeLabel": "Outside module notes",
+    "micError": "Microphone unavailable or denied. You can type your question below.",
+    "micHttpsHint": "On phones, microphone access requires HTTPS.",
+    "sttError": "Speech recognition failed. Try again or type your question.",
+    "ttsUnavailable": "Audio playback unavailable — showing text answer.",
+    "ollamaUnavailable": "Local Ollama model is unreachable. Showing module notes fallback.",
+    "emptySpeech": "No speech detected. Try speaking closer to the microphone.",
+    "replayAudio": "Play Voice Answer",
+    "stopAudio": "Stop Audio",
+    "typedLabel": "Type a question if the mic fails",
+    "typedPlaceholder": "e.g., How does string length change the time period?",
+    "askButton": "Ask",
+    "asking": "Answering…",
+    "requestFailed": "Could not reach the local voice service."
+  },
+  "viewer": {
+    "loadingModel": "Loading 3D model…",
+    "modelError": "Could not load the 3D model for this module.",
+    "emptyBoundsError": "The loaded 3D model has empty geometry bounds."
+  },
+  "errors": {
+    "moduleNotFound": "That module could not be found."
+  }
+}

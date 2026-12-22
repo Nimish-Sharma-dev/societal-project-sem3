@@ -2,45 +2,52 @@
 
 ## Goal and status
 
-This is the proposed design for the first working demo. The directory names and interfaces below are implementation targets. No application code exists yet.
+Implemented for the first milestone (**Simple Pendulum** module) on branch `feat/pendulum-module-local-voice`. Additional modules, Kannada/Hindi translations, and physical hardware validation remain planned.
 
 ## Runtime boundaries
 
 | Part | Responsibility |
 | --- | --- |
-| Browser app | Responsive home page, module viewer, rendering, controls, mode selection, hand tracking and audio capture/playback |
-| Module assets | GLB model, module metadata, English labels and a small JSON knowledge graph |
-| Local voice service | Receive recorded speech, transcribe with local Whisper, match commands, answer questions through Ollama, synthesize answers with local Kokoro |
-| Local host | Serve the browser app and assets to the laptop and phones over HTTPS after setup |
-| Optional mechanics | Use cannon-es where physical interactions are needed, such as collisions or a simulated pendulum |
+| Browser app (`frontend/`) | Responsive home page, module viewer, Three.js rendering, shared controls, Screen/Hologram mode switching, offscreen MediaPipe hand tracking, Web Audio WAV capture, WAV playback |
+| Module assets (`frontend/public/modules/`) | `catalog.json`, original GLB model (`pendulum/model.glb`), and curated JSON knowledge graph (`pendulum/graph.json`) — single source of truth shared with the backend |
+| Local voice service (`backend/`) | FastAPI server receiving recorded WAV or typed questions, transcribing with local `faster-whisper`, matching commands deterministically, answering questions via module graph + local Ollama 4B (`gemma3:4b` default), synthesizing answers with local `Kokoro-82M`, and mounting an optional FastRTC `ReplyOnPause` WebRTC stream |
+| Local host | Single-origin HTTPS server (`https://0.0.0.0:8443`, self-signed cert with SANs from `scripts/generate_cert.py`) serving both API and built `frontend/dist` |
+| Mechanics (`cannon-es`) | Isolated in `frontend/src/modules/pendulumSimulation.ts` and enabled per module via `"usesMechanics": true` |
 
-Use a browser-based Three.js viewer and MediaPipe hand tracking. A Python service is the proposed home for speech and Ollama integration. Evaluate the fastRTC reference for reusable voice flow and its license before adopting code. Remove weather and cloud integrations. Keep the service boundary small enough to replace the audio transport if needed.
+The speech layer (`backend/app/speech/`) and FastRTC stream adapter (`backend/app/fastrtc_stream.py`) are adapted from `enricollen/fastRTC-voice-agent` (Apache-2.0) with the weather tool, LiteLLM, LlamaIndex ReActAgent, Gradio `--phone`, and all cloud providers removed.
 
-## Proposed repository layout
+## Implemented repository layout
 
 ```text
 frontend/
   src/
-    app/                 home, viewer, navigation
-    viewer/              scene, GLB loading, centring, camera
-    controls/            shared actions and input adapters
-    gestures/            screen-only hand tracking
-    locales/en.json      interface strings
-  public/modules/        module manifests, GLBs, graphs
+    app/                 App.tsx, HomePage.tsx, ModulePage.tsx, ControlPad.tsx, VoicePanel.tsx
+    viewer/              centering.ts, ModuleViewer.tsx
+    controls/            controlStore.ts
+    gestures/            gestureClassifier.ts, HandTracker.ts
+    modules/             pendulumSimulation.ts (cannon-es)
+    services/            api.ts, audioRecorder.ts, audioPlayer.ts
+    locales/             en.json, index.ts
+    types/               module.ts
+  public/modules/        catalog.json, pendulum/model.glb, pendulum/graph.json
+  public/mediapipe/      local wasm/ + hand_landmarker.task (gitignored, created by setup script)
+  tests/                 controlStore, centering, gestureClassifier, pendulumSimulation, locales
 backend/
-  app/                   local HTTP endpoints and voice pipeline
-  tests/                 command and question pipeline tests
-frontend/tests/          controls and viewer tests
-docs/                    brief and design
+  THIRD_PARTY_LICENSES/  fastRTC-voice-agent.LICENSE (Apache-2.0)
+  app/
+    config.py, models.py, command_matcher.py, modules_repo.py, knowledge_graph.py
+    ollama_client.py, qa_service.py, audio_utils.py, fastrtc_stream.py, main.py
+    speech/              provider.py, whisper_stt.py, kokoro_tts.py, speech_service.py
+  tests/                 conftest.py, command matcher, graph, audio utils, Ollama/QA, API & FastRTC handler
+scripts/
+  generate_pendulum_glb.mjs, generate_cert.py, setup_offline_assets.py, run_demo.ps1, run_demo.sh
+docs/
+  PROJECT_PROMPT.md, architecture.md
 ```
-
-These paths may change during scaffolding. Record actual commands and paths in README.md and Context.md.
 
 ## Module data
 
-Each module has a stable ID, title and description keys, a GLB path, graph path, and optional simulation settings. Keep paths relative to the served asset root. The home page reads the module catalog and opens the viewer by ID. The viewer and question service resolve the same ID to the same module data.
-
-Example proposed manifest entry
+Each entry in `frontend/public/modules/catalog.json` defines `id`, `titleKey`, `descriptionKey`, `model`, `graph`, `usesMechanics`, `defaultMode`, and `ready`. Both browser and backend resolve `id` to the same module assets.
 
 ```json
 {
@@ -48,49 +55,40 @@ Example proposed manifest entry
   "titleKey": "modules.pendulum.title",
   "descriptionKey": "modules.pendulum.description",
   "model": "/modules/pendulum/model.glb",
-  "graph": "/modules/pendulum/graph.json"
+  "graph": "/modules/pendulum/graph.json",
+  "usesMechanics": true,
+  "defaultMode": "screen",
+  "ready": true
 }
 ```
 
-The graph contains concise concepts and relationships, such as length, period and gravity, with short explanations. Validate IDs and references in tests. The service loads the graph for the selected module and supplies relevant facts to the model. If the graph cannot answer a question, the response should say so. Curriculum accuracy and broader coverage can improve after the demo.
+Knowledge graphs contain `nodes` (`id`, `label`, `keywords`, `summary`, optional `formula`) and directed `edges` (`from`, `to`, `relation`, optional `note`). `backend/app/knowledge_graph.py` validates references and performs deterministic keyword/token retrieval with 1-hop edge expansion. Questions below threshold return an out-of-scope message without calling Ollama.
 
 ## Rendering and interaction
 
-Load the GLB with Three.js. Compute its world-space bounding box after loading, offset the model using the box centre, and fit the camera to its size. Use a parent transform for viewer rotation and scale so centring remains stable. Handle empty bounds and loading failures. Resize the renderer and camera for the available viewport and dispose of scene resources when leaving a module.
+- `centerModelAtOrigin()` computes world-space `Box3` bounds once at rest pose, validates non-empty finite dimensions, shifts the model inside an inner `ModelCenterOffset` group by `-center`, and exposes an outer `ModelPivotRoot` group for user rotation and scale.
+- `computeFitCameraDistance()` adapts distance for both 16:9 laptop screens and narrow portrait phones.
+- `ControlStore` provides unified actions: `rotateLeft`, `rotateRight`, `zoomIn`, `zoomOut`, `stop`, `start`, and `reset`, plus continuous clamped deltas for touch drag and hand gestures.
+- **Screen mode**: pure `#000000` canvas, no visible `<video>` element. Offscreen MediaPipe `HandLandmarker` runs only while toggled on; pinch edge-triggers `stop`, single open-palm movement rotates, two hands apart/together zoom. Assets load strictly from `/mediapipe/`.
+- **Hologram mode**: single centred view on pure `#000000` canvas with vertical flip toggle (`scaleY(-1)` on canvas wrapper so HUD stays upright). Stops the webcam stream and disables gesture tracking whenever active.
 
-Use one control state for all input sources. Proposed actions are `rotateLeft`, `rotateRight`, `zoomIn`, `zoomOut`, `stop`, `start`, and `reset`. Define consistent rotation and zoom increments, limits, and reset defaults. Stop pauses ongoing motion and clears active gesture movement. Start resumes the module’s motion where applicable. Buttons and recognized commands dispatch the same actions.
+## Voice and question endpoints
 
-Screen mode renders on black without a camera preview. Feed camera frames to MediaPipe only while screen gestures are enabled. A pinch stops motion, open-palm movement rotates, and changing distance between two hands zooms. Smooth noisy measurements and release gesture state when hands disappear. Provide a visible camera toggle and keep touch buttons usable when permission is denied.
-
-Hologram mode renders one centred view on black. Provide an on/off vertical flip setting for the physical reflection. Stop the camera stream and disable gesture processing when entering this mode. Use voice for simulation control in this mode. Keep mode and flip settings accessible by touch, and provide backup simulation buttons in screen mode. Physical alignment and flip behavior need testing with the actual box.
-
-## Voice and questions
-
-1. Push-to-talk captures a short recording in the browser and submits it to the local service. Typed questions use the question endpoint directly.
-2. Whisper transcribes the recording locally. Normalize casing, whitespace and punctuation, then match the supported command phrases directly.
-3. Return a control action for a command. Unmatched speech becomes a question for the active module.
-4. The service loads the module graph and calls the configured local Ollama model with the question and relevant facts.
-5. Kokoro synthesizes the answer locally. The browser plays the returned audio and displays the answer text.
-
-Proposed service operations include listing modules, transcribing a recording, and answering a question by module ID. The transcription response can carry the transcript and a matched action or question. Keep model names, local service addresses, and model paths configurable. Handle missing models, failed audio, and timeouts with visible messages and usable fallbacks.
+| Method & Path | Purpose |
+| --- | --- |
+| `GET /api/health` | Ollama connectivity/model status, Whisper/Kokoro load state, FastRTC mount status |
+| `GET /api/modules` | List modules from `catalog.json` |
+| `GET /api/modules/{id}/graph` | Fetch module knowledge graph and update active FastRTC module ID |
+| `POST /api/voice` | Upload push-to-talk audio → Whisper STT → `match_command()` (no LLM) OR graph-grounded Ollama → optional Kokoro WAV |
+| `POST /api/ask` | Typed question → graph-grounded Ollama → optional Kokoro WAV |
+| `POST /api/tts` | Synthesize text to 24 kHz mono PCM16 WAV via Kokoro |
+| `WS /api/events` | Broadcast channel for FastRTC voice command/answer events and active module updates |
+| `POST /fastrtc/webrtc/offer` | Optional FastRTC WebRTC hands-free audio stream (requires pre-cached Silero VAD) |
 
 ## Device and offline behavior
 
-Use a responsive layout with a large canvas, touch-sized controls, and a compact control panel on narrow screens. The laptop hosts the app and local services. Phone access requires HTTPS and a reachable laptop address. Browser microphone and camera permissions depend on the device and origin.
-
-Install all packages, model weights, MediaPipe runtime assets and GLBs before offline use. Serve runtime assets locally and avoid remote fonts or CDN dependencies. Document the actual setup and certificate procedure once selected and tested. Validate with internet disconnected while the phone remains connected to the laptop’s local network.
-
-## First milestone and acceptance
-
-Start with a pendulum module and an original simple GLB unless the user supplies an asset or chooses another topic. Implement the browser viewer and controls first, then voice and questions, then gestures and the hologram view. Add cannon-es if the chosen behavior needs a mechanics solver.
-
-- Home opens the module and its model is centred at different viewport sizes.
-- Buttons and every direct voice command produce the expected state without an LLM call.
-- Screen gestures work without a visible camera feed. Hologram mode stops camera use and offers vertical flip.
-- A spoken or typed question receives a graph-grounded answer, with local speech playback for voice answers.
-- Missing microphone, camera or model services leave clear feedback and available fallback controls.
-- Laptop and phone layouts are checked, phone HTTPS access is verified, and the installed demo is exercised offline.
+Run `scripts/setup_offline_assets.py` while online to cache MediaPipe WASM + `hand_landmarker.task`, `faster-whisper` `base.en`, `Kokoro-82M` + `af_heart`, and FastRTC's `silero-vad`. No remote fonts or CDN scripts are referenced. Run `scripts/run_demo.ps1 -Offline` (or `run_demo.sh --offline`) to launch with `LOCAL_FILES_ONLY=1`, `HF_HUB_OFFLINE=1`, and `TRANSFORMERS_OFFLINE=1`. Phones connect to `https://<laptop-ip>:8443` over the local network using the generated self-signed TLS cert.
 
 ## Outside the first demo
 
-Defer additional modules, curriculum expansion, Kannada and Hindi translations, advanced physics accuracy, accounts, cloud hosting, analytics, and production deployment. Preserve extension points for new modules and locale files.
+Deferred: additional physics modules, Kannada and Hindi translation files (`kn.json`, `hi.json`), physical Pepper's Ghost box calibration, curriculum expansion, accounts, analytics, and cloud deployment.

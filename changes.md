@@ -1,5 +1,57 @@
 # Changes
 
+## 2026-12-22 — First module (Simple Pendulum), local voice/FastRTC/Ollama stack, and HTTPS demo
+
+### Implemented
+- Added original procedural glTF 2.0 binary generator (`scripts/generate_pendulum_glb.mjs`) and generated `frontend/public/modules/pendulum/model.glb` (45,144 bytes, 9 named nodes, 5 materials).
+- Added module catalog (`frontend/public/modules/catalog.json`) and curated Simple Pendulum knowledge graph (`frontend/public/modules/pendulum/graph.json`, 13 nodes, 14 edges).
+- Built responsive React/TypeScript/Vite frontend (`frontend/`) with:
+  - Home page and hash-routed module viewer (`src/app/HomePage.tsx`, `src/app/ModulePage.tsx`, `src/app/App.tsx`).
+  - Original Three.js `GLTFLoader` scene with fixed rest-pose `Box3` centring inside an outer pivot group (`src/viewer/centering.ts`, `src/viewer/ModuleViewer.tsx`).
+  - `cannon-es` Simple Pendulum simulation (`src/modules/pendulumSimulation.ts`).
+  - Unified `ControlStore` (`src/controls/controlStore.ts`) covering `rotateLeft`, `rotateRight`, `zoomIn`, `zoomOut`, `stop`, `start`, and `reset`.
+  - Screen-mode offscreen MediaPipe hand tracking (`src/gestures/gestureClassifier.ts`, `src/gestures/HandTracker.ts`) using local `/mediapipe/` assets with no visible camera feed; fully disabled/stopped in hologram mode.
+  - Hologram mode with a single centred view on pure `#000000` black and an on/off vertical flip toggle.
+  - Push-to-talk 16 kHz mono PCM WAV recorder, base64 WAV playback, backup control buttons, and typed question fallback (`src/app/VoicePanel.tsx`, `src/services/`).
+  - Locale isolation in `frontend/src/locales/en.json` and `src/locales/index.ts`.
+- Built local-only FastAPI + FastRTC backend (`backend/`), adapting `enricollen/fastRTC-voice-agent` under Apache-2.0 (`backend/THIRD_PARTY_LICENSES/fastRTC-voice-agent.LICENSE`, `THIRD_PARTY_NOTICES.md`) with the weather tool and all cloud services removed:
+  - Deterministic command matcher (`app/command_matcher.py`) bypassing the LLM and protecting physics questions from command hijacking.
+  - Module repository and graph retriever (`app/modules_repo.py`, `app/knowledge_graph.py`).
+  - Local Ollama client (`app/ollama_client.py`) defaulting to `gemma3:4b`, supporting `qwen3:4b` (`think: false` and orphan `</think>` stripping), and grounded QA service (`app/qa_service.py`).
+  - Local `faster-whisper` (`base.en`, CPU `int8`) STT and `Kokoro-82M` (`af_heart`, 24 kHz WAV) TTS (`app/speech/`) with `threading.RLock()` serialization for thread-safe `espeak-ng`/PyTorch calls.
+  - Local FastRTC `ReplyOnPause` WebRTC stream (`app/fastrtc_stream.py`) mounted at `/fastrtc/webrtc/offer`.
+- Added scripts: `scripts/generate_cert.py`, `scripts/setup_offline_assets.py` (MediaPipe, Whisper, Kokoro, FastRTC Silero VAD), `scripts/run_demo.ps1`, `scripts/run_demo.sh`, `.gitignore`, `.gitattributes`, and `THIRD_PARTY_NOTICES.md`.
+
+### Fixes made during live testing
+- Handled orphan leading reasoning ending in `</think>` in `strip_think_tags()` after observing `qwen3:4b` emit closing-tag-only reasoning.
+- Guarded default app creation behind `DISABLE_DEFAULT_APP` so `pytest` does not eagerly import `fastrtc`/`gradio`.
+- Pinned `en-core-web-sm==3.8.0` in `backend/requirements.txt` after `misaki` attempted a runtime download hitting a broken chocolatey Python shim.
+- Pinned `torch>=2.2.0,<2.9.0` (`torch==2.8.0`) after `torch==2.16.0` failed inside `curated_transformers` due to removed `torch.jit.script`.
+- Added `--fastrtc` to `scripts/setup_offline_assets.py` to cache `freddyaboulton/silero-vad` so FastRTC mounts cleanly with `HF_HUB_OFFLINE=1`.
+- Added `threading.RLock()` to `KokoroTTS` and `WhisperSTT` to serialize concurrent FastAPI worker / FastRTC calls.
+
+### Verification results
+- **Frontend**: `npm run typecheck` passed; `npm run test` passed (5 files, 15 tests); `npm run build` passed (includes `dist/mediapipe/` WASM + `hand_landmarker.task`).
+- **GLB validation**: `model.glb` verified as valid glTF 2.0 binary (`magic=46546c67`, `ver=2`, exact length 45,144 bytes, 9 nodes, 5 materials).
+- **Backend**: `pytest -v` passed (56 tests).
+- **Ollama benchmarks**: `gemma3:4b` loaded 100% GPU (2.8 GB VRAM), cold 94.63s, warm 2.83s (`'Ready.'`); `qwen3:4b` loaded 100% GPU (3.9 GB VRAM), cold 83.77s (with orphan `</think>` tag).
+- **Kokoro → Whisper round-trip**: synthesized `'Rotate left.'` (80,444 bytes, 24 kHz WAV) and transcribed back as `'Rotate left'`.
+- **Live HTTPS offline-flag E2E** (`LOCAL_FILES_ONLY=1`, `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`):
+  - `GET /api/health` returned `status: "ok"`, `ollama_model: "gemma3:4b"`, `fastrtc_mounted: true`.
+  - Static routes (`/`, `/modules/catalog.json`, `/modules/pendulum/model.glb`, `/modules/pendulum/graph.json`, `/mediapipe/hand_landmarker.task`) returned `200 OK`; OpenAPI confirmed `/fastrtc/webrtc/offer` and `/fastrtc/telephone/incoming`.
+  - `POST /api/voice` on `"Rotate left."` returned `type: "command"`, `action: "rotateLeft"`, `llm_called: false` in 3.08s.
+  - `POST /api/voice` on `"How does string length affect the time period?"` returned grounded `gemma3:4b` answer + 838,844 bytes Kokoro WAV.
+  - `POST /api/ask` on `"Who won the football world cup?"` returned `grounded: false`, `llm_called: false`.
+  - Warm `POST /api/ask` on `"Does a heavier bob swing faster?"` returned grounded `gemma3:4b` answer + Kokoro WAV in 13.30s; direct `httpx` `POST /api/ask` on gravity returned `200 OK` in 29.31s.
+- **Headless Chromium (Playwright + SwiftShader)**:
+  - Verified laptop (`1366×768`) and phone (`390×844`) layouts visually via screenshots: home page (`Local AI ready (gemma3:4b)`), centred swinging pendulum on `#000000`, zero `<video>` elements in Screen Mode, Stop/Start/Rotate/Zoom/Reset buttons, Hologram Mode vertical flip (`data-flipped` true/false) with gestures removed, and zero horizontal overflow on mobile.
+  - Limitation: headless `POST /api/ask` in Playwright timed out under SwiftShader CPU contention; direct `httpx` `POST /api/ask` succeeded on the same server.
+- **Not verified**: physical Pepper's Ghost box, physical phone over LAN HTTPS, live mic/webcam gesture accuracy, physically disconnected network test, and GitHub PR upload (`git push --dry-run` returned `403` for `og-omkar-alt`).
+
+### Documentation review
+- Updated `README.md`, `docs/PROJECT_PROMPT.md`, `Context.md`, `changes.md`, `skills.md`, and `docs/architecture.md`.
+- Reviewed `AGENTS.md`: no rule changes needed.
+
 ## 2026-12-22 — Initial documentation
 
 - Cloned the empty target repository and established the project README.

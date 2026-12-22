@@ -18,3 +18,8 @@ FEATURES
 - Works without internet after setup. Phone access to the laptop uses HTTPS.
 
 Ask me for any missing files. Build and test one module first.
+
+## Clarifications
+
+### 2026-12-22
+- User requested reading all onboarding/context docs, implementing the first module, integrating FastRTC with the local model via Ollama, and putting up a pull request onto `https://github.com/Nimish-Sharma-dev/societal-project-sem3`.

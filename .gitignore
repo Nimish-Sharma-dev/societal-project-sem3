@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+backend/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment & secrets
+.env
+backend/.env
+frontend/.env
+*.local
+
+# Generated TLS certificates for local HTTPS
+certs/
+*.key
+*.pem
+*.crt
+
+# Downloaded third-party runtime assets & model caches (run scripts/setup_offline_assets.py)
+backend/voices/
+backend/models/
+frontend/public/mediapipe/wasm/
+frontend/public/mediapipe/*.task
+
+# Logs and scratch files
+*.log
+.DS_Store
+Thumbs.db
