@@ -18,6 +18,7 @@ import numpy as np
 from loguru import logger
 
 from .provider import ProviderTTS
+from .spoken_math import spoken_math
 
 
 class KokoroTTS(ProviderTTS):
@@ -38,6 +39,7 @@ class KokoroTTS(ProviderTTS):
         self.local_files_only = local_files_only
         self.sample_rate = 24000
         self.pipeline = None
+        self.voice_ready = False
         self.initialized = False
         self.last_error: str | None = None
         # Serialize pipeline/espeak-ng calls across FastAPI worker threads and FastRTC.
@@ -92,7 +94,7 @@ class KokoroTTS(ProviderTTS):
 
         with self._lock:
             generator = self.pipeline(
-                text.strip(),
+                spoken_math(text.strip()),
                 voice=voice,
                 speed=use_speed,
                 split_pattern=r"\n+",
@@ -105,6 +107,7 @@ class KokoroTTS(ProviderTTS):
                 else:
                     arr = np.asarray(audio)
                 arr = arr.astype(np.float32).reshape(1, -1)
+                self.voice_ready = bool(arr.size and np.isfinite(arr).all() and np.any(arr))
                 yield (self.sample_rate, arr)
 
     def synthesize_array(

@@ -66,3 +66,9 @@
 - Recorded the original brief, proposed architecture, agent instructions, current context, and reusable skill workflows.
 - Reviewed the three reference repository pages. No reference implementation or assets were copied.
 - Verification consisted of checking the repository state and reviewing the documentation. Application testing is pending implementation.
+
+## 2026-12-22 — Offline demo follow-up
+
+- Added Windows dependency constraints, configurable cached launcher, startup warm-up and full speech readiness checks.
+- Added spoken equation expansion, shorter graph-grounded answers, full-swing framing and clearer voice recovery.
+- See [docs/changes.md](docs/changes.md) for details and [docs/issues.md](docs/issues.md) for the review findings.

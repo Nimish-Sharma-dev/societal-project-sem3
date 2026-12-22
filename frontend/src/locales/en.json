@@ -6,7 +6,9 @@
     "backHome": "All Modules",
     "loading": "Loading…",
     "localServiceOnline": "Local AI ready",
-    "localServiceDegraded": "Local AI limited",
+    "localServiceDegraded": "Not ready",
+    "speechInput": "Whisper",
+    "speechOutput": "Kokoro",
     "localServiceOffline": "Local voice service unreachable (viewer & buttons still work)"
   },
   "home": {
@@ -76,6 +78,11 @@
     "commandExecuted": "Command matched directly (LLM skipped)",
     "groundedLabel": "Module graph",
     "outOfScopeLabel": "Outside module notes",
+    "hologramMicError": "Microphone unavailable. Switch to Screen Mode to type your question.",
+    "hologramSttError": "Speech recognition failed. Try again or switch to Screen Mode to type.",
+    "hologramTtsError": "Audio unavailable. Select Read Answer.",
+    "readAnswer": "Read Answer",
+    "replayHint": "Playback did not start. Select Play Voice Answer.",
     "micError": "Microphone unavailable or denied. You can type your question below.",
     "micHttpsHint": "On phones, microphone access requires HTTPS.",
     "sttError": "Speech recognition failed. Try again or type your question.",

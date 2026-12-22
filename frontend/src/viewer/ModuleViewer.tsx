@@ -3,9 +3,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ControlStore } from "../controls/controlStore";
 import { t } from "../locales";
-import { PendulumSimulation } from "../modules/pendulumSimulation";
+import { DEFAULT_PENDULUM_PARAMS, PendulumSimulation } from "../modules/pendulumSimulation";
 import type { ModuleEntry, ViewerMode } from "../types/module";
-import { centerModelAtOrigin, computeFitCameraDistance } from "./centering";
+import { centerModelAtOrigin, computeFitCameraDistance, swingEnvelope } from "./centering";
 
 interface ModuleViewerProps {
   module: ModuleEntry;
@@ -91,6 +91,7 @@ export function ModuleViewer({
 
     let pivotRoot: THREE.Group | null = null;
     let modelSize: THREE.Vector3 | null = null;
+    let sweptSize: THREE.Vector3 | null = null;
     let pendulumPivotNode: THREE.Object3D | null = null;
     const simulation = module.id === "pendulum" && module.usesMechanics ? new PendulumSimulation() : null;
     let lastResetToken = controlStore.getState().resetToken;
@@ -103,7 +104,10 @@ export function ModuleViewer({
       const h = Math.max(container.clientHeight, 1);
       camera.aspect = w / h;
       if (modelSize) {
-        const dist = computeFitCameraDistance(modelSize, camera.fov, camera.aspect, 1.48);
+        const restDistance = computeFitCameraDistance(modelSize, camera.fov, camera.aspect, 1.48);
+        const dist = sweptSize
+          ? Math.max(restDistance, computeFitCameraDistance(sweptSize, camera.fov, camera.aspect, 1.08))
+          : restDistance;
         camera.position.set(0, 0, dist);
         camera.lookAt(0, 0, 0);
       }
@@ -130,6 +134,7 @@ export function ModuleViewer({
           pendulumPivotNode = gltf.scene.getObjectByName("PendulumPivot") ?? null;
 
           if (simulation && pendulumPivotNode) {
+            sweptSize = swingEnvelope(centered.size, pendulumPivotNode, DEFAULT_PENDULUM_PARAMS.initialAngleRad);
             pendulumPivotNode.rotation.z = simulation.getAngleRad();
           }
 

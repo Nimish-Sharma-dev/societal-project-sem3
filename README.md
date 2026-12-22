@@ -120,3 +120,27 @@ npm run test
 - [3D Hand Control Project](https://github.com/ghosheh33/3D-Hand-Control-Project) — concept reference only (no license file found). All Three.js, GLB, centring, and MediaPipe code in this repository is original.
 - [fastRTC voice agent](https://github.com/enricollen/fastRTC-voice-agent) — Apache-2.0 voice base. License preserved at `backend/THIRD_PARTY_LICENSES/fastRTC-voice-agent.LICENSE` with modified file notices in `THIRD_PARTY_NOTICES.md`. Weather tool and all cloud integrations were removed.
 - [cannon-es](https://github.com/pmndrs/cannon-es) — MIT mechanics library used by the Simple Pendulum module.
+
+## Reusing existing offline models
+
+Build the frontend once with `npm --prefix frontend run build`. Select a working Python environment with the backend requirements installed. Windows Python 3.12 constraints are in `backend/constraints-windows-py312.txt`. Install dependencies during online setup only.
+
+Run the cached launcher with paths to existing assets. The launcher performs no model downloads.
+
+```powershell
+.\scripts\run_cached_demo.ps1 -PythonExe "C:\path\to\python.exe" -CacheRoot "C:\path\to\hf" -OllamaModels "C:\path\to\ollama\models" -LaptopOnly
+```
+
+Remove `-LaptopOnly` for LAN access on a trusted network. Generate a certificate covering the current LAN address. The first startup warms the installed models and can take time. Keep Ollama on loopback. GPU use depends on the installed driver and Ollama runtime. Check `ollama ps` in the configured Ollama session to verify offload.
+
+See [changes](docs/changes.md) and [issues](docs/issues.md) for the demo follow-up and verification.
+
+## Windows dependency setup
+
+For CPython 3.12 on Windows x64, install into your chosen virtual environment using the tested constraints.
+
+```powershell
+python -m pip install -r backend/requirements.txt -c backend/constraints-windows-py312.txt
+```
+
+The constraints include CPU PyTorch. Ollama manages its own GPU runtime. Windows application-control rules can block native libraries in a virtual environment. Use an administrator-approved location and verify imports and asset readiness there. The constraints record the tested environment and may require periodic security updates.

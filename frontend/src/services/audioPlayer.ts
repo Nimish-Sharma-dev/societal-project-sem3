@@ -38,7 +38,7 @@ export class AudioPlayer {
       this.audio.pause();
       this.audio.onended = null;
       this.audio.onerror = null;
-      this.audio.src = "";
+      this.audio.removeAttribute("src");
       this.audio = null;
     }
     if (this.objectUrl) {

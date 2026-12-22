@@ -47,6 +47,18 @@ class OllamaClient:
         installed = target in models or any(m.split(":")[0] == target and ":" not in target for m in models)
         return True, installed, models
 
+    async def warm_up(self) -> None:
+        """Load only an installed model. Never initiate a pull."""
+        reachable, installed, _ = await self.status()
+        if not (reachable and installed):
+            raise RuntimeError(f"Local model {self.model} is unavailable")
+        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+            response = await client.post(
+                f"{self.api_base}/api/generate",
+                json={"model": self.model, "prompt": "", "stream": False, "keep_alive": "30m"},
+            )
+            response.raise_for_status()
+
     async def chat(
         self,
         system_prompt: str,
@@ -56,6 +68,7 @@ class OllamaClient:
         chosen_model = model or self.model
         payload: dict[str, Any] = {
             "model": chosen_model,
+            "keep_alive": "30m",
             "stream": False,
             "messages": [
                 {"role": "system", "content": system_prompt},
@@ -63,7 +76,7 @@ class OllamaClient:
             ],
             "options": {
                 "temperature": self.temperature,
-                "num_predict": 180,
+                "num_predict": 112,
             },
         }
         # Disable extended thinking on Qwen3 models so spoken answers stay fast.
@@ -88,6 +101,7 @@ class OllamaClient:
         chosen_model = model or self.model
         payload: dict[str, Any] = {
             "model": chosen_model,
+            "keep_alive": "30m",
             "stream": False,
             "messages": [
                 {"role": "system", "content": system_prompt},
@@ -95,7 +109,7 @@ class OllamaClient:
             ],
             "options": {
                 "temperature": self.temperature,
-                "num_predict": 180,
+                "num_predict": 112,
             },
         }
         if chosen_model.lower().startswith("qwen3"):

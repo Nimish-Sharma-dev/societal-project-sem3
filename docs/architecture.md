@@ -97,3 +97,9 @@ Deferred: additional physics modules, Kannada and Hindi translation files (`kn.j
 ## Offline verification
 
 The setup script compares the six MediaPipe files with the installed package and reads both TFLite entries in the hand model archive before replacement. Speech checks run in isolated processes with offline flags set before imports. A failed probe can trigger online setup followed by a fresh offline probe. The catalog selects required GLBs and graphs. These checks cover assets, while the Ollama server, HTTPS and hardware need separate runtime checks.
+
+## Offline demo follow-up
+
+The Windows launcher accepts explicit Python, cache and Ollama model-store paths. It starts or reuses a loopback Ollama service and stops a service it owns on exit. Offline startup warms installed models. Health includes speech and FastRTC readiness. The viewer fits the full pendulum swing at default zoom. Supported equations are expanded for speech while display notation is preserved.
+
+See [changes](changes.md) and [issues](issues.md).
