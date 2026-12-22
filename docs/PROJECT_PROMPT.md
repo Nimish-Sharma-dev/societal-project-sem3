@@ -1,0 +1,20 @@
+# Original project prompt
+
+Build a demo of a hologram-based physics learning platform for students in tier 2 and tier 3 cities. It runs on my laptop (15.6-inch) and on 6-7 inch phones. Prioritise a working end-to-end demo; we will improve accuracy later.
+
+REPOS
+1. github.com/ghosheh33/3D-Hand-Control-Project: reference for GLB loading (Three.js) and hand tracking (MediaPipe). It has no licence file, so write our own code and don't copy it. Fix model centring.
+2. github.com/enricollen/fastRTC-voice-agent (has a licence file): base for voice. Use local Whisper, local Kokoro and my 4B model through Ollama. Remove the weather tool and cloud services.
+3. github.com/pmndrs/cannon-es: only for modules that need mechanics (collisions, pendulum etc).
+
+FEATURES
+- Home page listing physics modules; clicking one opens its GLB simulation.
+- Hologram mode: black background, one centred view, vertical flip with an on/off setting, for a single-sheet Pepper's Ghost box. Voice control only, no gestures.
+- Screen mode: black screen, no camera feed shown. Pinch stops, open-palm movement rotates, two hands apart/together zooms.
+- Voice commands: rotate left/right, zoom in/out, stop, start, reset. Match these directly, without the LLM.
+- Spoken doubts: answered in voice by the 4B model, using a small JSON knowledge graph for the open module.
+- Push-to-talk button, on-screen control buttons as backup, and typed questions if the mic fails.
+- English only now; keep text in separate files for Kannada and Hindi later.
+- Works without internet after setup. Phone access to the laptop uses HTTPS.
+
+Ask me for any missing files. Build and test one module first.
