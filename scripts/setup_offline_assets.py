@@ -1,120 +1,186 @@
-"""One-time setup script to cache all local models and MediaPipe assets for offline use.
+"""Populate local assets and verify offline readiness from the repository root."""
 
-Run while online:
-  python scripts/setup_offline_assets.py
-
-Downloads/copies:
-  1. MediaPipe WASM files from frontend/node_modules/@mediapipe/tasks-vision/wasm
-     into frontend/public/mediapipe/wasm
-  2. MediaPipe hand_landmarker.task into frontend/public/mediapipe/hand_landmarker.task
-  3. faster-whisper model (WHISPER_MODEL_SIZE, default base.en)
-  4. Kokoro-82M pipeline + default English voice (KOKORO_VOICE, default af_heart)
-"""
-
-from __future__ import annotations
-
+import argparse
 import os
+from pathlib import Path
 import shutil
+import subprocess
 import sys
 import urllib.request
-from pathlib import Path
+import zipfile
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-MEDIAPIPE_DIR = REPO_ROOT / "frontend" / "public" / "mediapipe"
-MEDIAPIPE_WASM_SRC = REPO_ROOT / "frontend" / "node_modules" / "@mediapipe" / "tasks-vision" / "wasm"
-HAND_LANDMARKER_URL = (
-    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
-    "hand_landmarker/float16/1/hand_landmarker.task"
-)
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
 
+from app.config import get_settings
+from app.knowledge_graph import validate_graph
+from app.modules_repo import ModulesRepository
 
-def copy_mediapipe_wasm() -> None:
-    if not MEDIAPIPE_WASM_SRC.is_dir():
-        print(f"[skip] MediaPipe WASM source not found ({MEDIAPIPE_WASM_SRC}). Run npm install in frontend/.")
-        return
-    dst = MEDIAPIPE_DIR / "wasm"
-    dst.mkdir(parents=True, exist_ok=True)
-    count = 0
-    for item in MEDIAPIPE_WASM_SRC.iterdir():
-        if item.is_file():
-            shutil.copy2(item, dst / item.name)
-            count += 1
-    print(f"[ok] Copied {count} MediaPipe WASM files to {dst}")
+MEDIA = ROOT / "frontend/public/mediapipe"
+SOURCE = ROOT / "frontend/node_modules/@mediapipe/tasks-vision/wasm"
+HAND_URL = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
+            "hand_landmarker/float16/1/hand_landmarker.task")
+WASM_FILES = [f"vision_wasm{variant}_internal.{ext}"
+              for variant in ("", "_module", "_nosimd") for ext in ("js", "wasm")]
 
 
-def download_hand_landmarker() -> None:
-    MEDIAPIPE_DIR.mkdir(parents=True, exist_ok=True)
-    target = MEDIAPIPE_DIR / "hand_landmarker.task"
-    if target.is_file() and target.stat().st_size > 1_000_000:
-        print(f"[ok] MediaPipe model already present: {target} ({target.stat().st_size} bytes)")
-        return
-    print(f"[..] Downloading MediaPipe hand_landmarker.task to {target}...")
-    urllib.request.urlretrieve(HAND_LANDMARKER_URL, target)
-    print(f"[ok] Downloaded {target} ({target.stat().st_size} bytes)")
+def wasm(install):
+    for name in WASM_FILES:
+        source, target = SOURCE / name, MEDIA / "wasm" / name
+        data = source.read_bytes()
+        if not data or (name.endswith(".wasm") and not data.startswith(b"\0asm")):
+            raise ValueError(f"Invalid {source}")
+        if not target.exists() or target.read_bytes() != data:
+            if not install:
+                raise ValueError(f"Missing or outdated {target}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
 
 
-def cache_whisper() -> None:
-    model_size = os.getenv("WHISPER_MODEL_SIZE", "base.en")
-    print(f"[..] Pre-caching faster-whisper model '{model_size}'...")
-    from faster_whisper import WhisperModel
-
-    WhisperModel(model_size, device="cpu", compute_type="int8")
-    print(f"[ok] Cached faster-whisper model '{model_size}'")
+def validate_hand(path):
+    with zipfile.ZipFile(path) as archive:
+        for name in ("hand_detector.tflite", "hand_landmarks_detector.tflite"):
+            if archive.read(name)[4:8] != b"TFL3":
+                raise ValueError(f"Invalid {name}")
 
 
-def cache_kokoro() -> None:
-    lang = os.getenv("KOKORO_LANGUAGE", "a")
-    voice = os.getenv("KOKORO_VOICE", "af_heart")
-    print(f"[..] Pre-caching Kokoro-82M (lang={lang}, voice={voice})...")
+def hand(install):
+    path = MEDIA / "hand_landmarker.task"
     try:
-        import en_core_web_sm  # noqa: F401
-    except ImportError:
-        print(
-            "[warn] spaCy model 'en_core_web_sm' is missing. Install backend/requirements.txt "
-            "(or install en_core_web_sm-3.8.0-py3-none-any.whl) so Kokoro works offline."
-        )
+        validate_hand(path)
         return
-    from kokoro import KPipeline
-
-    pipeline = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
-    # Trigger voice tensor download into HF cache
-    list(pipeline("Ready.", voice=voice, speed=1.0))
-    print(f"[ok] Cached Kokoro-82M with voice '{voice}'")
-
-
-def cache_fastrtc_vad() -> None:
-    print("[..] Pre-caching FastRTC Silero VAD model...")
-    from fastrtc import get_silero_model
-
-    get_silero_model()
-    print("[ok] Cached FastRTC Silero VAD model")
+    except (OSError, zipfile.BadZipFile, KeyError, ValueError):
+        if not install:
+            raise
+    MEDIA.mkdir(parents=True, exist_ok=True)
+    partial = path.with_suffix(".part")
+    try:
+        urllib.request.urlretrieve(HAND_URL, partial)
+        validate_hand(partial)
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
 
 
-def main() -> None:
-    flags = set(sys.argv[1:])
-    run_all = not flags
-    if run_all or "--mediapipe" in flags:
-        copy_mediapipe_wasm()
+def load_model(name):
+    cfg = get_settings()
+    if name == "whisper":
+        from faster_whisper import WhisperModel
+        from faster_whisper.utils import download_model
+
+        path = Path(cfg.whisper_model_size)
+        if not path.is_dir():
+            path = Path(download_model(cfg.whisper_model_size,
+                                       local_files_only=os.getenv("HF_HUB_OFFLINE") == "1"))
+        if not (path / "tokenizer.json").is_file():
+            raise ValueError(f"Missing tokenizer in {path}")
+        WhisperModel(str(path), device="cpu", compute_type="int8")
+    elif name == "kokoro":
+        import en_core_web_sm  # noqa: F401
+        from kokoro import KPipeline
+
+        voice = cfg.kokoro_voice.removesuffix(".pt")
+        local = cfg.kokoro_voices_dir / f"{voice}.pt"
+        pipeline = KPipeline(lang_code=cfg.kokoro_language, repo_id="hexgrad/Kokoro-82M")
+        if not list(pipeline("Ready.", voice=str(local) if local.is_file() else voice)):
+            raise ValueError("No audio generated")
+    else:
+        from fastrtc import get_silero_model
+
+        if get_silero_model() is None:
+            raise ValueError("Silero VAD unavailable")
+
+
+def probe(name, offline):
+    # Hub libraries read offline settings at import time. Use a fresh process
+    # to avoid reusing an in-memory model or an online client for verification.
+    flag = "1" if offline else "0"
+    env = dict(os.environ, HF_HUB_OFFLINE=flag, TRANSFORMERS_OFFLINE=flag, LOCAL_FILES_ONLY=flag)
+    result = subprocess.run([sys.executable, __file__, "--load", name],
+                            env=env, capture_output=True, text=True, errors="replace")
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip().splitlines()
+        raise RuntimeError(detail[-1] if detail else f"Loader exited {result.returncode}")
+
+
+def model(name, install):
+    try:
+        probe(name, True)
+    except RuntimeError:
+        if not install:
+            raise
+        probe(name, False)
+        probe(name, True)
+
+
+def check_glb(path):
+    data = path.read_bytes()
+    if (len(data) < 20 or data[:8] != b"glTF\x02\0\0\0"
+            or int.from_bytes(data[8:12], "little") != len(data)):
+        raise ValueError(f"Invalid or truncated GLB {path}")
+
+
+def check_graph(repo, module_id):
+    graph = repo.load_graph(module_id)
+    errors = validate_graph(graph)
+    if errors or graph.get("moduleId") != module_id:
+        raise ValueError(errors or "Module ID mismatch")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    names = ("whisper", "kokoro", "fastrtc")
+    for name in ("mediapipe", *names):
+        parser.add_argument("--" + name, action="store_true")
+    parser.add_argument("--check", action="store_true", help="Verify only, without downloads")
+    parser.add_argument("--load", choices=names, help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if args.load:
+        load_model(args.load)
+        return 0
+
+    cfg = get_settings()
+    report = []
+
+    def check(label, action, remedy):
         try:
-            download_hand_landmarker()
+            action()
+            report.append(f"[READY] {label}")
         except Exception as exc:
-            print(f"[warn] Failed to download hand_landmarker.task: {exc}")
-    if run_all or "--whisper" in flags:
-        try:
-            cache_whisper()
-        except Exception as exc:
-            print(f"[warn] Failed to cache Whisper model: {exc}")
-    if run_all or "--kokoro" in flags:
-        try:
-            cache_kokoro()
-        except Exception as exc:
-            print(f"[warn] Failed to cache Kokoro model: {exc}")
-    if run_all or "--fastrtc" in flags:
-        try:
-            cache_fastrtc_vad()
-        except Exception as exc:
-            print(f"[warn] Failed to cache FastRTC VAD model: {exc}")
+            report.append(f"[MISSING] {label}: {exc}. {remedy}")
+
+    def selected(name):
+        return not args.check and (getattr(args, name) or not any(vars(args).values()))
+
+    retry = "Retry scripts/setup_offline_assets.py --"
+    check("MediaPipe WASM", lambda: wasm(selected("mediapipe")),
+          "Run npm ci in frontend. " + retry + "mediapipe")
+    check("Hand landmarker", lambda: hand(selected("mediapipe")), retry + "mediapipe")
+    for name, label in (("whisper", f"Whisper {cfg.whisper_model_size}"),
+                        ("kokoro", f"Kokoro-82M + {cfg.kokoro_voice}"),
+                        ("fastrtc", "FastRTC Silero VAD")):
+        if name == "fastrtc" and not cfg.enable_fastrtc:
+            report.append(f"[OPTIONAL] {label} disabled")
+            continue
+        check(label, lambda n=name: model(n, selected(n)), retry + name)
+
+    repo = ModulesRepository(cfg.modules_dir)
+    restore = "Restore the module files from Git."
+
+    def modules():
+        entries = [entry for entry in repo.list_modules() if entry.ready]
+        if not entries:
+            raise ValueError("No ready modules")
+        for entry in entries:
+            check(entry.id + " GLB", lambda e=entry: check_glb(repo.resolve_asset_path(e.model)), restore)
+            check(entry.id + " graph", lambda e=entry: check_graph(repo, e.id), restore)
+
+    check("Module catalog", modules, restore)
+    failed = any(line.startswith("[MISSING]") for line in report)
+    print("\nOffline assets:", "INCOMPLETE" if failed else "READY", flush=True)
+    print(*report, sep="\n")
+    return int(failed)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -4,6 +4,7 @@ import io
 from dataclasses import replace
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
 from app.audio_utils import encode_pcm16_wav
@@ -91,8 +92,13 @@ def _make_client(transcript: str):
     return TestClient(app), llm
 
 
-def test_voice_command_bypasses_ollama() -> None:
-    client, llm = _make_client("Rotate left, please.")
+@pytest.mark.parametrize(("phrase", "action"), [
+    ("Rotate left, please.", "rotateLeft"), ("rotate right", "rotateRight"),
+    ("zoom in", "zoomIn"), ("zoom out", "zoomOut"),
+    ("stop", "stop"), ("start", "start"), ("reset", "reset"),
+])
+def test_voice_command_bypasses_ollama(phrase, action) -> None:
+    client, llm = _make_client(phrase)
     wav = encode_pcm16_wav(np.zeros(1600, dtype=np.float32), 16000)
 
     resp = client.post(
@@ -103,13 +109,20 @@ def test_voice_command_bypasses_ollama() -> None:
     assert resp.status_code == 200
     body = resp.json()
     assert body["type"] == "command"
-    assert body["action"] == "rotateLeft"
+    assert body["action"] == action
     assert body["llm_called"] is False
     assert llm.calls == 0
 
 
-def test_voice_question_calls_ollama_and_returns_tts_audio() -> None:
-    client, llm = _make_client("How does length change the time period?")
+@pytest.mark.parametrize(("question", "concept"), [
+    ("How does length change the time period?", "length"),
+    ("What is a simple pendulum?", "simple pendulum"),
+    ("How does length affect the time period?", "time period"),
+    ("What is restoring force?", "restoring force"),
+    ("How does gravity affect the pendulum?", "gravity"),
+])
+def test_voice_question_calls_ollama_and_returns_tts_audio(question, concept) -> None:
+    client, llm = _make_client(question)
     wav = encode_pcm16_wav(np.zeros(1600, dtype=np.float32), 16000)
 
     resp = client.post(
@@ -122,6 +135,7 @@ def test_voice_question_calls_ollama_and_returns_tts_audio() -> None:
     assert body["type"] == "answer"
     assert body["llm_called"] is True
     assert body["grounded"] is True
+    assert any(concept in label.lower() for label in body["matched_concepts"])
     assert body["audio_mime"] == "audio/wav"
     assert body["audio_base64"] is not None
     assert llm.calls == 1

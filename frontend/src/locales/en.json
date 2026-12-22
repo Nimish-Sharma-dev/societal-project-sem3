@@ -66,8 +66,8 @@
   },
   "voice": {
     "heading": "Voice & Doubts",
-    "pushToTalk": "Hold or Tap to Speak",
-    "stopRecording": "Stop & Send",
+    "pushToTalk": "Tap to Speak",
+    "stopRecording": "Recording · Stop & Send",
     "processing": "Thinking locally…",
     "commandHint": "Commands: rotate left, rotate right, zoom in, zoom out, stop, start, reset.",
     "questionHint": "Or ask a doubt about the open module.",

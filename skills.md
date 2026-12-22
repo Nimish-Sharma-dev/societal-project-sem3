@@ -46,3 +46,7 @@ When the user or applicable instructions authorize agents, divide work by clear 
 - **Test Ollama reasoning models live**: `qwen3:4b` can emit orphan `</think>` closing tags without an opening `<think>`; `strip_think_tags()` handles both forms.
 - **Fast pytest collection**: set `DISABLE_DEFAULT_APP=1` in `backend/tests/conftest.py` to avoid eagerly importing `fastrtc`/`gradio` during test collection.
 - **Live visual verification**: when Chrome remote debugging is unavailable for the browser subagent, Playwright headless Chromium with SwiftShader captures accurate laptop and mobile layouts (avoid relying on SwiftShader simultaneously with CPU-bound PyTorch TTS benchmarks).
+
+## Regression checks for mode changes
+
+Delay camera permission, enter hologram mode, then grant access. Verify the returned track ends and screen mode can start tracking again. Repeat with a pending microphone request and hide the panel. Check both widths with simulated media before hardware testing. Run the offline setup script with --check to audit the cache without downloading.

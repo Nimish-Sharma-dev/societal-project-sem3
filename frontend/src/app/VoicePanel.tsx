@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { t } from "../locales";
 import { askQuestion, sendVoiceClip } from "../services/api";
 import { AudioPlayer } from "../services/audioPlayer";
@@ -28,6 +28,18 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
   if (!recorderRef.current) recorderRef.current = new WavRecorder();
   if (!playerRef.current) playerRef.current = new AudioPlayer();
 
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    const recorder = recorderRef.current;
+    const player = playerRef.current;
+    return () => {
+      mounted.current = false;
+      void recorder?.cancel();
+      player?.stop();
+    };
+  }, []);
+
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -37,7 +49,8 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
 
   const playAudio = (b64: string, mime = "audio/wav") => {
     setPlaying(true);
-    playerRef.current?.playBase64(b64, mime, () => setPlaying(false)).catch(() => {
+    playerRef.current?.playBase64(b64, mime, () => mounted.current && setPlaying(false)).catch(() => {
+      if (!mounted.current) return;
       setPlaying(false);
       setNotice(t("voice.ttsUnavailable"));
     });
@@ -55,11 +68,16 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
 
     if (!recording) {
       stopAudio();
+      setBusy(true);
       try {
         await recorder.start();
+        if (!mounted.current) return;
         setRecording(true);
       } catch {
+        if (!mounted.current) return;
         setNotice(`${t("voice.micError")} ${t("voice.micHttpsHint")}`);
+      } finally {
+        if (mounted.current) setBusy(false);
       }
       return;
     }
@@ -68,7 +86,9 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
     setBusy(true);
     try {
       const wavBlob = await recorder.stop();
+      if (!mounted.current) return;
       const resp = await sendVoiceClip(moduleId, wavBlob, true);
+      if (!mounted.current) return;
 
       if (resp.stt_error) {
         setNotice(`${t("voice.sttError")} (${resp.stt_error})`);
@@ -108,9 +128,9 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
         playAudio(resp.audio_base64, resp.audio_mime ?? "audio/wav");
       }
     } catch {
-      setNotice(t("voice.requestFailed"));
+      if (mounted.current) setNotice(t("voice.requestFailed"));
     } finally {
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   };
 
@@ -123,6 +143,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
     setBusy(true);
     try {
       const resp = await askQuestion(moduleId, q, true);
+      if (!mounted.current) return;
       setExchange({
         transcript: q,
         answer: resp.answer,
@@ -142,35 +163,56 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
         playAudio(resp.audio_base64, resp.audio_mime ?? "audio/wav");
       }
     } catch {
-      setNotice(t("voice.requestFailed"));
+      if (mounted.current) setNotice(t("voice.requestFailed"));
     } finally {
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   };
+
+  const talkButton = (
+    <button
+      aria-pressed={recording}
+      type="button"
+      className={`btn btn-ptt ${recording ? "btn-recording" : ""}`}
+      onClick={toggleRecording}
+      disabled={busy}
+    >
+      {busy
+        ? t("voice.processing")
+        : recording
+          ? t("voice.stopRecording")
+          : t("voice.pushToTalk")}
+    </button>
+  );
+
+  if (compact) {
+    return (
+      <>
+        {talkButton}
+        {exchange?.audioBase64 && !recording && !busy && (
+          <button
+            type="button"
+            className="btn btn-small"
+            onClick={() => playing ? stopAudio() : playAudio(exchange.audioBase64!, exchange.audioMime ?? "audio/wav")}
+          >
+            {playing ? t("voice.stopAudio") : t("voice.replayAudio")}
+          </button>
+        )}
+        {notice && <span role="alert">{notice}</span>}
+      </>
+    );
+  }
 
   return (
     <section className="panel-section" aria-label={t("voice.heading")}>
       <div className="section-header">
         <h2>{t("voice.heading")}</h2>
-        <button
-          type="button"
-          className={`btn btn-ptt ${recording ? "btn-recording" : ""}`}
-          onClick={toggleRecording}
-          disabled={busy}
-        >
-          {busy
-            ? t("voice.processing")
-            : recording
-              ? t("voice.stopRecording")
-              : t("voice.pushToTalk")}
-        </button>
+        {talkButton}
       </div>
 
-      {!compact && (
-        <p className="muted-line">
-          {t("voice.commandHint")} {t("voice.questionHint")}
-        </p>
-      )}
+      <p className="muted-line">
+        {t("voice.commandHint")} {t("voice.questionHint")}
+      </p>
 
       {notice && (
         <div className="notice-banner" role="alert">

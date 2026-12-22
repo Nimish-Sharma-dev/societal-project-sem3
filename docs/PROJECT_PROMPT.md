@@ -23,3 +23,8 @@ Ask me for any missing files. Build and test one module first.
 
 ### 2026-12-22
 - User requested reading all onboarding/context docs, implementing the first module, integrating FastRTC with the local model via Ollama, and putting up a pull request onto `https://github.com/Nimish-Sharma-dev/societal-project-sem3`.
+
+### 2026-12-22 — Follow-up after PR #1
+
+- Keep push-to-talk and its recording indicator outside the single hologram view. Disable drag, wheel and simulation shortcuts there. Cancel pending camera and microphone work on exit.
+- Report required and optional offline assets and fail setup when required items are missing.
