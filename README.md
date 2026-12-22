@@ -47,4 +47,3 @@ The browser owns rendering, interaction state, and optional hand tracking. A loc
 - [cannon-es](https://github.com/pmndrs/cannon-es) is the optional mechanics library.
 
 Model files, the exact Ollama model tag, and device details are still needed. See [Context.md](Context.md).
-

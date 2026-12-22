@@ -94,4 +94,3 @@ Start with a pendulum module and an original simple GLB unless the user supplies
 ## Outside the first demo
 
 Defer additional modules, curriculum expansion, Kannada and Hindi translations, advanced physics accuracy, accounts, cloud hosting, analytics, and production deployment. Preserve extension points for new modules and locale files.
-
