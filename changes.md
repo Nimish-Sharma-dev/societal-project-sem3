@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-22 — Follow-up to merged PR #1
+
+- Restricted manual simulation input to screen mode and moved hologram push-to-talk into the toolbar. Added tracker cancellation, recording and playback cleanup, and offline asset reporting with selective retries.
+- Ran npm ci, typecheck, Vitest (21 passed), production build and backend .venv pytest -v (70 passed). Vite warned about bundle size. Starlette warned about TestClient deprecation.
+- Headless Chromium at 1366×768 and 360×740 loaded the pendulum from home. Checked drag, touch events, wheel, keyboard, mode switching, flip, camera cancellation and restart, WAV requests, playback cleanup, typed request failure and microphone release on hide and exit. Used local MediaPipe, virtual devices and stubbed API responses. Gesture classification used synthetic landmarks. API tests used stubbed speech and Ollama for all seven commands and graph questions.
+- Offline checks passed for MediaPipe and module files and returned failure for missing speech dependencies. The full requirements install hit DNS errors downloading the spaCy model. Live Whisper, Kokoro, FastRTC and Ollama, real gestures, mic, phone HTTPS, box alignment and physically disconnected operation remain unverified in this pass.
+- Reviewed AGENTS.md. No agent rule changes were needed.
+
 ## 2026-12-22 — First module (Simple Pendulum), local voice/FastRTC/Ollama stack, and HTTPS demo
 
 ### Implemented

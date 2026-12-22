@@ -2,7 +2,7 @@
 
 ## Current state
 
-The first complete module (**Simple Pendulum**) is implemented on branch `feat/pendulum-module-local-voice` with:
+The first complete module (**Simple Pendulum**) was merged in PR #1 with:
 
 - **Frontend (`frontend/`)**: React + TypeScript + Vite + Three.js + `cannon-es` + `@mediapipe/tasks-vision`.
   - `src/app/HomePage.tsx` — module catalog + local AI health indicator.
@@ -42,7 +42,8 @@ The first complete module (**Simple Pendulum**) is implemented on branch `feat/p
 
 ## Blockers and unverified items
 
-- **Git push / PR creation blocked (`403`)**: `git push --dry-run origin feat/pendulum-module-local-voice` returned `Permission to Nimish-Sharma-dev/societal-project-sem3.git denied to og-omkar-alt`. To open the PR, either grant `og-omkar-alt` push access, push from a fork under `og-omkar-alt`, or switch authenticated GitHub credentials.
+The follow-up uses a fork because upstream access is read-only. The hologram toolbar keeps voice available while mode changes dispose of camera and audio resources. Offline setup now verifies cached models in fresh processes. The follow-up environment verified the MediaPipe files and pendulum assets. Whisper, Kokoro and FastRTC were unavailable here. The environment details above describe the original implementation machine.
+
 - **Not yet tested on real hardware / physical disconnection**:
   - Physical Pepper's Ghost acrylic sheet box reflection alignment and flip orientation.
   - Physical 6–7 inch Android/iOS phone over LAN Wi-Fi HTTPS (certificate trust prompt, live microphone push-to-talk, live front-camera hand gestures).
@@ -52,7 +53,7 @@ The first complete module (**Simple Pendulum**) is implemented on branch `feat/p
 
 ## Next steps
 
-1. Resolve GitHub push/fork access and open the PR against `Nimish-Sharma-dev/societal-project-sem3`.
+1. Run the offline setup script with --check after installing all dependencies on the demo laptop.
 2. Test `.\scripts\run_demo.ps1 -Offline` in a normal laptop browser and on a physical phone over `https://<laptop-ip>:8443`, checking live mic, live webcam gestures, and Pepper's Ghost box alignment.
 3. Verify with internet physically disconnected (phone still connected to laptop Wi-Fi/hotspot).
 4. Gather feedback on `gemma3:4b` vs `qwen3:4b`, answer speed (consider `OLLAMA_MODEL` / shorter `num_predict` / preloading Kokoro), and then add a second physics module and Kannada/Hindi locale files.

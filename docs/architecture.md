@@ -2,7 +2,7 @@
 
 ## Goal and status
 
-Implemented for the first milestone (**Simple Pendulum** module) on branch `feat/pendulum-module-local-voice`. Additional modules, Kannada/Hindi translations, and physical hardware validation remain planned.
+Implemented for the first milestone (**Simple Pendulum** module) in PR #1. Additional modules, Kannada/Hindi translations, and physical hardware validation remain planned.
 
 ## Runtime boundaries
 
@@ -70,7 +70,8 @@ Knowledge graphs contain `nodes` (`id`, `label`, `keywords`, `summary`, optional
 - `computeFitCameraDistance()` adapts distance for both 16:9 laptop screens and narrow portrait phones.
 - `ControlStore` provides unified actions: `rotateLeft`, `rotateRight`, `zoomIn`, `zoomOut`, `stop`, `start`, and `reset`, plus continuous clamped deltas for touch drag and hand gestures.
 - **Screen mode**: pure `#000000` canvas, no visible `<video>` element. Offscreen MediaPipe `HandLandmarker` runs only while toggled on; pinch edge-triggers `stop`, single open-palm movement rotates, two hands apart/together zoom. Assets load strictly from `/mediapipe/`.
-- **Hologram mode**: single centred view on pure `#000000` canvas with vertical flip toggle (`scaleY(-1)` on canvas wrapper so HUD stays upright). Stops the webcam stream and disables gesture tracking whenever active.
+- **Hologram mode**: single centred view on pure `#000000` canvas with vertical flip toggle (`scaleY(-1)` on canvas wrapper so HUD stays upright). The toolbar hosts push-to-talk and playback controls. Only screen mode binds drag, wheel and simulation shortcuts. Mode changes leave the Three.js scene mounted.
+- Each tracker start has a generation number. Stopping invalidates pending work, releases video and cancels the frame loop. Late models and streams are closed. Unmounting the voice controls invalidates pending microphone capture, stops audio and suppresses stale responses.
 
 ## Voice and question endpoints
 
@@ -92,3 +93,7 @@ Run `scripts/setup_offline_assets.py` while online to cache MediaPipe WASM + `ha
 ## Outside the first demo
 
 Deferred: additional physics modules, Kannada and Hindi translation files (`kn.json`, `hi.json`), physical Pepper's Ghost box calibration, curriculum expansion, accounts, analytics, and cloud deployment.
+
+## Offline verification
+
+The setup script compares the six MediaPipe files with the installed package and reads both TFLite entries in the hand model archive before replacement. Speech checks run in isolated processes with offline flags set before imports. A failed probe can trigger online setup followed by a fresh offline probe. The catalog selects required GLBs and graphs. These checks cover assets, while the Ollama server, HTTPS and hardware need separate runtime checks.

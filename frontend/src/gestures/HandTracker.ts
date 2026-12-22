@@ -19,6 +19,7 @@ export class HandTracker {
   private video: HTMLVideoElement | null = null;
   private stream: MediaStream | null = null;
   private rafId: number | null = null;
+  private generation = 0;
   private running = false;
   private lastVideoTime = -1;
   private readonly stateMachine = new GestureStateMachine();
@@ -36,18 +37,21 @@ export class HandTracker {
       return false;
     }
 
+    const generation = ++this.generation;
     this.callbacks.onStatus("starting");
 
     try {
       // Load local WASM + model bundle before opening the camera so missing offline assets fail clearly.
       if (!this.landmarker) {
         const modelCheck = await fetch("/mediapipe/hand_landmarker.task", { method: "HEAD" });
+        if (generation !== this.generation) return false;
         if (!modelCheck.ok) {
           this.callbacks.onError("assetMissing");
           return false;
         }
         const vision = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
-        this.landmarker = await HandLandmarker.createFromOptions(vision, {
+        if (generation !== this.generation) return false;
+        const model = await HandLandmarker.createFromOptions(vision, {
           baseOptions: {
             modelAssetPath: "/mediapipe/hand_landmarker.task",
           },
@@ -57,14 +61,20 @@ export class HandTracker {
           minHandPresenceConfidence: 0.5,
           minTrackingConfidence: 0.5,
         });
+        if (generation !== this.generation) {
+          model.close();
+          return false;
+        }
+        this.landmarker = model;
       }
     } catch (err) {
+      if (generation !== this.generation) return false;
       this.callbacks.onError("assetMissing", err instanceof Error ? err.message : String(err));
       return false;
     }
 
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           facingMode: "user",
           width: { ideal: 640 },
@@ -72,19 +82,25 @@ export class HandTracker {
         },
         audio: false,
       });
+      if (generation !== this.generation) {
+        stream.getTracks().forEach((track) => track.stop());
+        return false;
+      }
+      this.stream = stream;
+      const video = document.createElement("video");
+      this.video = video;
+      video.playsInline = true;
+      video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      if (generation !== this.generation) return false;
     } catch (err) {
+      if (generation !== this.generation) return false;
+      this.stop();
       this.callbacks.onError("denied", err instanceof Error ? err.message : String(err));
       return false;
     }
 
-    // Offscreen detached video element — NEVER appended to the visible DOM.
-    const video = document.createElement("video");
-    video.playsInline = true;
-    video.muted = true;
-    video.srcObject = this.stream;
-    await video.play();
-
-    this.video = video;
     this.running = true;
     this.lastVideoTime = -1;
     this.stateMachine.reset();
@@ -109,6 +125,7 @@ export class HandTracker {
   };
 
   stop(): void {
+    ++this.generation;
     this.running = false;
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -126,7 +143,6 @@ export class HandTracker {
       this.video.srcObject = null;
       this.video = null;
     }
-    this.callbacks.onStatus("idle");
   }
 
   dispose(): void {

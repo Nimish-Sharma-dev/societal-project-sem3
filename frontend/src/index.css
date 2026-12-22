@@ -133,7 +133,7 @@ input {
 .module-topbar.topbar-minimal {
   background: #000000;
   border-bottom-color: #121a24;
-  opacity: 0.72;
+  opacity: 0.92;
   transition: opacity 150ms ease;
 }
 
@@ -238,11 +238,6 @@ input {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-
-.side-panel-hologram {
-  background: rgba(5, 8, 12, 0.94);
-  border-left-color: #16202b;
 }
 
 .mode-hint {
@@ -468,12 +463,11 @@ input {
 
   .hologram-active .stage-column {
     flex: 1 1 auto;
-    min-height: 60dvh;
+    min-height: 0;
   }
 
-  .hologram-active .side-panel {
-    flex: 0 0 auto;
-    max-height: 36dvh;
+  .topbar-minimal .topbar-title {
+    display: none;
   }
 
   .control-grid {

@@ -26,7 +26,11 @@ export class AudioPlayer {
       this.stop();
       onEnded?.();
     };
-    return audio.play();
+    return audio.play().catch((error) => {
+      if (this.audio !== audio) return;
+      this.stop();
+      throw error;
+    });
   }
 
   stop(): void {

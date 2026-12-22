@@ -64,6 +64,8 @@ export class WavRecorder {
   private processor: ScriptProcessorNode | null = null;
   private chunks: Float32Array[] = [];
   private sampleRate = 48000;
+  private generation = 0;
+  private silence: GainNode | null = null;
   private recording = false;
 
   isRecording(): boolean {
@@ -76,41 +78,54 @@ export class WavRecorder {
       throw new Error("MIC_UNSUPPORTED");
     }
 
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        channelCount: 1,
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-      video: false,
-    });
+    const generation = ++this.generation;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+        video: false,
+      });
 
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    this.audioCtx = new AudioCtx();
-    if (this.audioCtx.state === "suspended") {
-      await this.audioCtx.resume();
+      if (generation !== this.generation) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      this.stream = stream;
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.audioCtx = new AudioCtx();
+      if (this.audioCtx.state === "suspended") {
+        await this.audioCtx.resume();
+        if (generation !== this.generation) return;
+      }
+      this.sampleRate = this.audioCtx.sampleRate;
+      this.chunks = [];
+
+      this.source = this.audioCtx.createMediaStreamSource(this.stream);
+      // ScriptProcessorNode remains universally supported on mobile Safari and Chrome over HTTPS.
+      this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
+      this.processor.onaudioprocess = (event) => {
+        if (!this.recording) return;
+        const channel = event.inputBuffer.getChannelData(0);
+        this.chunks.push(new Float32Array(channel));
+      };
+
+      // Route through a silent gain node so the browser keeps pulling frames without speaker feedback.
+      const silence = this.audioCtx.createGain();
+      this.silence = silence;
+      silence.gain.value = 0;
+
+      this.source.connect(this.processor);
+      this.processor.connect(silence);
+      silence.connect(this.audioCtx.destination);
+      this.recording = true;
+    } catch (error) {
+      if (generation === this.generation) await this.cancel();
+      throw error;
     }
-    this.sampleRate = this.audioCtx.sampleRate;
-    this.chunks = [];
-
-    this.source = this.audioCtx.createMediaStreamSource(this.stream);
-    // ScriptProcessorNode remains universally supported on mobile Safari and Chrome over HTTPS.
-    this.processor = this.audioCtx.createScriptProcessor(4096, 1, 1);
-    this.processor.onaudioprocess = (event) => {
-      if (!this.recording) return;
-      const channel = event.inputBuffer.getChannelData(0);
-      this.chunks.push(new Float32Array(channel));
-    };
-
-    // Route through a silent gain node so the browser keeps pulling frames without speaker feedback.
-    const silence = this.audioCtx.createGain();
-    silence.gain.value = 0;
-
-    this.source.connect(this.processor);
-    this.processor.connect(silence);
-    silence.connect(this.audioCtx.destination);
-    this.recording = true;
   }
 
   async stop(): Promise<Blob> {
@@ -134,6 +149,7 @@ export class WavRecorder {
 
   async cancel(): Promise<void> {
     this.recording = false;
+    ++this.generation;
     await this.cleanup();
   }
 
@@ -153,14 +169,17 @@ export class WavRecorder {
       }
       this.stream = null;
     }
-    if (this.audioCtx) {
+    this.silence?.disconnect();
+    this.silence = null;
+    this.chunks = [];
+    const context = this.audioCtx;
+    this.audioCtx = null;
+    if (context) {
       try {
-        await this.audioCtx.close();
+        await context.close();
       } catch {
         // Ignore close errors on already-closed contexts.
       }
-      this.audioCtx = null;
     }
-    this.chunks = [];
   }
 }

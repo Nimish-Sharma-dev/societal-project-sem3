@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ControlStore } from "../controls/controlStore";
 import { HandTracker, type TrackerErrorCode } from "../gestures/HandTracker";
 import type { GestureKind } from "../gestures/gestureClassifier";
@@ -32,13 +32,14 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
   }, [controlStore]);
 
   const stopTracker = useCallback(() => {
-    trackerRef.current?.stop();
+    trackerRef.current?.dispose();
+    trackerRef.current = null;
     setGesturesEnabled(false);
     setGestureStatus("idle");
   }, []);
 
   // Cleanup hand tracker completely when unmounting.
-  useEffect(() => {
+  useLayoutEffect(() => {
     return () => {
       trackerRef.current?.dispose();
       trackerRef.current = null;
@@ -46,13 +47,10 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
   }, []);
 
   // Hard invariant: hologram mode NEVER allows active hand tracking or camera access.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (mode === "hologram") {
       stopTracker();
       setGestureError(null);
-      setPanelOpen(false);
-    } else {
-      setPanelOpen(true);
     }
   }, [mode, stopTracker]);
 
@@ -63,7 +61,7 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
     [controlStore],
   );
 
-  const toggleGestures = async () => {
+  const toggleGestures = () => {
     if (mode === "hologram") return;
     setGestureError(null);
 
@@ -94,12 +92,13 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
       });
     }
 
-    const started = await trackerRef.current.start();
-    setGesturesEnabled(started);
+    setGesturesEnabled(true);
+    void trackerRef.current.start();
   };
 
   // Optional keyboard fallback for quick laptop testing.
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (mode !== "screen") return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
@@ -129,7 +128,7 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [controlStore]);
+  }, [controlStore, mode]);
 
   const gestureStatusText = (() => {
     if (mode === "hologram") return t("gestures.disabledInHologram");
@@ -195,13 +194,17 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
             </button>
           )}
 
-          <button
-            type="button"
-            className="btn btn-small"
-            onClick={() => setPanelOpen((v) => !v)}
-          >
-            {panelOpen ? t("modes.hideControls") : t("modes.showControls")}
-          </button>
+          {mode === "hologram" ? (
+            <VoicePanel moduleId={module.id} onAction={handleAction} compact />
+          ) : (
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() => setPanelOpen((v) => !v)}
+            >
+              {panelOpen ? t("modes.hideControls") : t("modes.showControls")}
+            </button>
+          )}
         </div>
       </header>
 
@@ -226,23 +229,15 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
           )}
         </div>
 
-        {panelOpen && (
-          <aside className={`side-panel ${mode === "hologram" ? "side-panel-hologram" : ""}`}>
-            <p className="mode-hint">
-              {mode === "hologram" ? t("modes.hologramHint") : gestureStatusText}
-            </p>
-            <VoicePanel
-              moduleId={module.id}
+        {panelOpen && mode === "screen" && (
+          <aside className="side-panel">
+            <p className="mode-hint">{gestureStatusText}</p>
+            <VoicePanel moduleId={module.id} onAction={handleAction} />
+            <ControlPad
+              isRunning={controlState.isRunning}
+              lastAction={controlState.lastAction}
               onAction={handleAction}
-              compact={mode === "hologram"}
             />
-            {mode === "screen" && (
-              <ControlPad
-                isRunning={controlState.isRunning}
-                lastAction={controlState.lastAction}
-                onAction={handleAction}
-              />
-            )}
           </aside>
         )}
       </div>

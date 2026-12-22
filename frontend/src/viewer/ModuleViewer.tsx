@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ControlStore } from "../controls/controlStore";
@@ -48,7 +48,7 @@ export function ModuleViewer({
   const onTelemetryRef = useRef(onTelemetry);
   onTelemetryRef.current = onTelemetry;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
@@ -114,37 +114,6 @@ export function ModuleViewer({
     const resizeObserver = new ResizeObserver(() => updateCameraFit());
     resizeObserver.observe(container);
     window.addEventListener("resize", updateCameraFit);
-
-    // Lightweight touch/mouse drag fallback directly on canvas in screen mode.
-    let pointerActive = false;
-    let lastPointerX = 0;
-    let lastPointerY = 0;
-    const onPointerDown = (e: PointerEvent) => {
-      pointerActive = true;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-    };
-    const onPointerMove = (e: PointerEvent) => {
-      if (!pointerActive) return;
-      const dx = e.clientX - lastPointerX;
-      const dy = e.clientY - lastPointerY;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
-      controlStore.applyRotationDelta(dx * 0.008, dy * 0.005);
-    };
-    const onPointerUp = () => {
-      pointerActive = false;
-    };
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.07 : 1 / 1.07;
-      controlStore.applyZoomFactor(factor);
-    };
-
-    renderer.domElement.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
 
     const loader = new GLTFLoader();
     loader.load(
@@ -238,10 +207,7 @@ export function ModuleViewer({
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
       window.removeEventListener("resize", updateCameraFit);
-      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      renderer.domElement.removeEventListener("wheel", onWheel);
+
       if (pivotRoot) {
         disposeObjectTree(pivotRoot);
       }
@@ -251,6 +217,50 @@ export function ModuleViewer({
       }
     };
   }, [module.id, module.model, module.usesMechanics, controlStore]);
+
+  useLayoutEffect(() => {
+    const canvas = containerRef.current?.querySelector("canvas");
+    if (!canvas || mode !== "screen") return;
+    // Lightweight touch/mouse drag fallback directly on canvas in screen mode.
+    let pointerActive = false;
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+    const onPointerDown = (e: PointerEvent) => {
+      pointerActive = true;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pointerActive) return;
+      const dx = e.clientX - lastPointerX;
+      const dy = e.clientY - lastPointerY;
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
+      controlStore.applyRotationDelta(dx * 0.008, dy * 0.005);
+    };
+    const onPointerUp = () => {
+      pointerActive = false;
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.07 : 1 / 1.07;
+      controlStore.applyZoomFactor(factor);
+    };
+
+    canvas.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("pointerup", onPointerUp);
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+
+    return () => {
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      canvas.removeEventListener("wheel", onWheel);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+  }, [mode, module.id, module.model, module.usesMechanics, controlStore]);
 
   const flipClass = mode === "hologram" && verticalFlip ? "viewer-stage flipped" : "viewer-stage";
 
