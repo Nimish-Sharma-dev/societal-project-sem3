@@ -80,3 +80,17 @@ export function computeFitCameraDistance(
 
   return Math.max(distForHeight, distForWidth) * padding + depthOffset;
 }
+
+/** Measure at rest before animation. Include the ring and both swing extremes.
+ * The support stays at the optical centre throughout the swing.
+ */
+export function swingEnvelope(rest: THREE.Vector3, pivot: THREE.Object3D, angle: number) {
+  pivot.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(pivot, true);
+  if (box.isEmpty()) return rest.clone();
+  const origin = pivot.getWorldPosition(new THREE.Vector3());
+  const halfWidth = Math.max(box.max.x - origin.x, origin.x - box.min.x);
+  const drop = Math.max(box.max.y - origin.y, origin.y - box.min.y);
+  const reach = halfWidth + drop * Math.sin(Math.min(Math.abs(angle), Math.PI / 2));
+  return new THREE.Vector3(Math.max(rest.x, 2 * (Math.abs(origin.x) + reach)), rest.y, rest.z);
+}

@@ -58,6 +58,7 @@ class Settings:
 
 
 def get_settings() -> Settings:
+    offline = _as_bool(os.getenv("LOCAL_FILES_ONLY"))
     return Settings(
         ollama_api_base=os.getenv("OLLAMA_API_BASE", "http://127.0.0.1:11434").rstrip("/"),
         ollama_model=os.getenv("OLLAMA_MODEL", "gemma3:4b"),
@@ -71,10 +72,10 @@ def get_settings() -> Settings:
         kokoro_voice=os.getenv("KOKORO_VOICE", "af_heart"),
         kokoro_speed=float(os.getenv("KOKORO_SPEED", "1.0")),
         kokoro_voices_dir=_resolve_path(os.getenv("KOKORO_VOICES_DIR", "voices"), BACKEND_DIR),
-        local_files_only=_as_bool(os.getenv("LOCAL_FILES_ONLY"), default=False),
+        local_files_only=offline,
         enable_fastrtc=_as_bool(os.getenv("ENABLE_FASTRTC"), default=True),
-        preload_stt=_as_bool(os.getenv("PRELOAD_STT"), default=False),
-        preload_tts=_as_bool(os.getenv("PRELOAD_TTS"), default=False),
+        preload_stt=_as_bool(os.getenv("PRELOAD_STT"), default=offline),
+        preload_tts=_as_bool(os.getenv("PRELOAD_TTS"), default=offline),
         modules_dir=_resolve_path(os.getenv("MODULES_DIR", "frontend/public/modules"), REPO_ROOT),
         frontend_dist_dir=_resolve_path(os.getenv("FRONTEND_DIST_DIR", "frontend/dist"), REPO_ROOT),
         host=os.getenv("HOST", "0.0.0.0"),

@@ -10,11 +10,17 @@ interface HomePageProps {
 }
 
 export function HomePage({ modules, loading, error, health, onSelectModule }: HomePageProps) {
+  const unavailable = health && [
+    !health.whisper_ready && t("app.speechInput"),
+    !health.kokoro_ready && t("app.speechOutput"),
+    (!health.ollama_reachable || !health.ollama_model_installed) && health.ollama_model,
+    health.fastrtc_enabled && !health.fastrtc_mounted && "FastRTC",
+  ].filter(Boolean).join(", ");
   const healthLabel = !health
     ? t("app.localServiceOffline")
     : health.status === "ok"
       ? `${t("app.localServiceOnline")} (${health.ollama_model})`
-      : `${t("app.localServiceDegraded")} (${health.ollama_model})`;
+      : `${t("app.localServiceDegraded")} (${unavailable || t("home.heading")})`;
   const healthClass = !health ? "pill-warn" : health.status === "ok" ? "pill-ok" : "pill-warn";
 
   return (

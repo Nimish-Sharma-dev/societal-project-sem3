@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { centerModelAtOrigin, computeFitCameraDistance } from "../src/viewer/centering";
+import { centerModelAtOrigin, computeFitCameraDistance, swingEnvelope } from "../src/viewer/centering";
 
 describe("centerModelAtOrigin", () => {
   it("centres an intentionally off-origin mesh at (0, 0, 0)", () => {
@@ -50,4 +50,24 @@ describe("centerModelAtOrigin", () => {
     const portrait = computeFitCameraDistance(size, 42, 9 / 19.5);
     expect(portrait).toBeGreaterThan(wide);
   });
+});
+
+it("keeps the full pendulum arc inside the portrait camera at default zoom", () => {
+  const pivot = new THREE.Group();
+  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.201));
+  bob.position.y = -1.2;
+  pivot.add(bob);
+  const amplitude = Math.PI / 5;
+  const size = swingEnvelope(new THREE.Vector3(1, 1.8, 0.6), pivot, amplitude);
+  const camera = new THREE.PerspectiveCamera(42, 390 / 695, 0.05, 100);
+  camera.position.z = computeFitCameraDistance(size, 42, camera.aspect, 1.08);
+  camera.updateMatrixWorld();
+  for (const angle of [-amplitude, 0, amplitude]) {
+    pivot.rotation.z = angle;
+    pivot.updateMatrixWorld();
+    const box = new THREE.Box3().setFromObject(bob, true);
+    for (const corner of [box.min, box.max]) {
+      expect(Math.abs(corner.project(camera).x)).toBeLessThan(0.96);
+    }
+  }
 });

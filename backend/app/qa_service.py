@@ -11,7 +11,7 @@ from .knowledge_graph import retrieve_context
 from .modules_repo import ModulesRepository
 from .ollama_client import OllamaClient
 
-_MARKDOWN_CLEAN_RE = re.compile(r"[`*_#]+")
+_MARKDOWN_CLEAN_RE = re.compile(r"[`_#]+|\*\*+")
 
 
 def clean_for_speech(text: str) -> str:
@@ -38,7 +38,7 @@ def _build_prompts(module_title: str, facts_text: str, question: str) -> tuple[s
         f"You are a friendly, concise physics tutor for school students studying the '{module_title}' module. "
         "Answer using ONLY the provided module knowledge graph facts. "
         "If the facts do not cover the student's question, clearly say that this topic is not in the current module notes yet. "
-        "Keep your answer to 2 or 3 short, clear sentences in plain English suitable for being read aloud. "
+        "Answer directly in at most two short English sentences. Use equations only when requested. "
         "Do not use markdown bullets, asterisks, bold text, or LaTeX."
     )
     user_prompt = (
@@ -64,7 +64,7 @@ class ModuleQAService:
 
     async def answer(self, module_id: str, question: str) -> QAResult:
         graph = self.modules_repo.load_graph(module_id)
-        ctx = retrieve_context(graph, question)
+        ctx = retrieve_context(graph, question, max_nodes=3, max_edges=2)
         all_labels = [str(n.get("label", "")) for n in graph.get("nodes", []) if n.get("label")]
 
         if not ctx.has_match:
@@ -119,7 +119,7 @@ class ModuleQAService:
     def answer_sync(self, module_id: str, question: str) -> QAResult:
         """Synchronous variant used by FastRTC ReplyOnPause worker threads."""
         graph = self.modules_repo.load_graph(module_id)
-        ctx = retrieve_context(graph, question)
+        ctx = retrieve_context(graph, question, max_nodes=3, max_edges=2)
         all_labels = [str(n.get("label", "")) for n in graph.get("nodes", []) if n.get("label")]
 
         if not ctx.has_match:

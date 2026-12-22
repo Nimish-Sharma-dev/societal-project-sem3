@@ -42,17 +42,19 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
 
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [typedQuestion, setTypedQuestion] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [exchange, setExchange] = useState<ExchangeState | null>(null);
 
   const playAudio = (b64: string, mime = "audio/wav") => {
+    setPlaybackBlocked(false);
     setPlaying(true);
     playerRef.current?.playBase64(b64, mime, () => mounted.current && setPlaying(false)).catch(() => {
       if (!mounted.current) return;
       setPlaying(false);
-      setNotice(t("voice.ttsUnavailable"));
+      setPlaybackBlocked(true);
     });
   };
 
@@ -65,6 +67,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
     const recorder = recorderRef.current;
     if (!recorder || busy) return;
     setNotice(null);
+    setPlaybackBlocked(false);
 
     if (!recording) {
       stopAudio();
@@ -75,7 +78,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
         setRecording(true);
       } catch {
         if (!mounted.current) return;
-        setNotice(`${t("voice.micError")} ${t("voice.micHttpsHint")}`);
+        setNotice(compact ? t("voice.hologramMicError") : t("voice.micError") + " " + t("voice.micHttpsHint"));
       } finally {
         if (mounted.current) setBusy(false);
       }
@@ -91,7 +94,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
       if (!mounted.current) return;
 
       if (resp.stt_error) {
-        setNotice(`${t("voice.sttError")} (${resp.stt_error})`);
+        setNotice(t(compact ? "voice.hologramSttError" : "voice.sttError"));
         return;
       }
       if (resp.type === "empty" || !resp.transcript) {
@@ -118,10 +121,10 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
         audioMime: resp.audio_mime,
       });
 
-      if (resp.ollama_error) {
+      if (resp.tts_error) {
+        setNotice(t(compact ? "voice.hologramTtsError" : "voice.ttsUnavailable"));
+      } else if (resp.ollama_error) {
         setNotice(t("voice.ollamaUnavailable"));
-      } else if (resp.tts_error) {
-        setNotice(t("voice.ttsUnavailable"));
       }
 
       if (resp.audio_base64) {
@@ -140,6 +143,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
     if (!q || busy) return;
     stopAudio();
     setNotice(null);
+    setPlaybackBlocked(false);
     setBusy(true);
     try {
       const resp = await askQuestion(moduleId, q, true);
@@ -154,10 +158,10 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
         audioMime: resp.audio_mime,
       });
       setTypedQuestion("");
-      if (resp.ollama_error) {
+      if (resp.tts_error) {
+        setNotice(t(compact ? "voice.hologramTtsError" : "voice.ttsUnavailable"));
+      } else if (resp.ollama_error) {
         setNotice(t("voice.ollamaUnavailable"));
-      } else if (resp.tts_error) {
-        setNotice(t("voice.ttsUnavailable"));
       }
       if (resp.audio_base64) {
         playAudio(resp.audio_base64, resp.audio_mime ?? "audio/wav");
@@ -198,7 +202,14 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
             {playing ? t("voice.stopAudio") : t("voice.replayAudio")}
           </button>
         )}
+        {playbackBlocked && <span role="alert">{t("voice.replayHint")}</span>}
         {notice && <span role="alert">{notice}</span>}
+        {exchange?.answer && !exchange.audioBase64 && !busy && !recording && (
+          <details className="answer-fallback">
+            <summary>{t("voice.readAnswer")}</summary>
+            {exchange.answer}
+          </details>
+        )}
       </>
     );
   }
@@ -214,6 +225,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
         {t("voice.commandHint")} {t("voice.questionHint")}
       </p>
 
+      {playbackBlocked && <div className="notice-banner" role="alert">{t("voice.replayHint")}</div>}
       {notice && (
         <div className="notice-banner" role="alert">
           {notice}

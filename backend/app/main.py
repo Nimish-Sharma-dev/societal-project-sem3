@@ -92,6 +92,11 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         event_hub.set_loop(asyncio.get_running_loop())
+        if cfg.local_files_only:
+            try:
+                await llm.warm_up()
+            except Exception as exc:
+                logger.warning(f"Ollama warm-up failed, keeping module notes available: {exc}")
         if cfg.preload_stt:
             try:
                 await asyncio.to_thread(speech.stt.initialize)
@@ -99,7 +104,8 @@ def create_app(
                 logger.warning(f"STT preload failed: {exc}")
         if cfg.preload_tts:
             try:
-                await asyncio.to_thread(speech.tts.initialize)
+                # A pipeline alone does not load the selected voice or exercise synthesis.
+                await asyncio.to_thread(speech.synthesize_wav, "Ready.")
             except Exception as exc:
                 logger.warning(f"TTS preload failed: {exc}")
         yield
@@ -141,7 +147,12 @@ def create_app(
             modules_count = len(modules_repo.list_modules())
         except Exception:
             modules_count = 0
-        overall = "ok" if (reachable and installed) else "degraded"
+        voice_ready = getattr(speech.tts, "voice_ready", speech.tts.initialized)
+        ready = (
+            reachable and installed and speech.stt.initialized and voice_ready
+            and (not cfg.enable_fastrtc or fastrtc_mounted) and modules_count > 0
+        )
+        overall = "ok" if ready else "degraded"
         return HealthResponse(
             status=overall,
             ollama_reachable=reachable,
@@ -151,7 +162,7 @@ def create_app(
             whisper_model=speech.stt.model_size,
             whisper_ready=speech.stt.initialized,
             kokoro_voice=speech.tts.default_voice,
-            kokoro_ready=speech.tts.initialized,
+            kokoro_ready=voice_ready,
             fastrtc_enabled=cfg.enable_fastrtc,
             fastrtc_mounted=fastrtc_mounted,
             modules_count=modules_count,

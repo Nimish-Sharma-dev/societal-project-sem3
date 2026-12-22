@@ -474,3 +474,14 @@ input {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.answer-fallback {
+  max-width: min(30rem, 85vw);
+  max-height: 22dvh;
+  overflow: auto;
+}
+
+.answer-fallback summary {
+  cursor: pointer;
+  text-decoration: underline;
+}

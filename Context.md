@@ -57,3 +57,7 @@ The follow-up uses a fork because upstream access is read-only. The hologram too
 2. Test `.\scripts\run_demo.ps1 -Offline` in a normal laptop browser and on a physical phone over `https://<laptop-ip>:8443`, checking live mic, live webcam gestures, and Pepper's Ghost box alignment.
 3. Verify with internet physically disconnected (phone still connected to laptop Wi-Fi/hotspot).
 4. Gather feedback on `gemma3:4b` vs `qwen3:4b`, answer speed (consider `OLLAMA_MODEL` / shorter `num_predict` / preloading Kokoro), and then add a second physics module and Kannada/Hindi locale files.
+
+## Current demo follow-up
+
+The cached launcher accepts explicit Python and model paths. The Windows test machine reported Intel Arc 130V. Ollama reported CPU inference. See docs/issues.md for remaining hardware verification and docs/changes.md for the latest checks.

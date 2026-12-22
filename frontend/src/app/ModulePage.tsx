@@ -51,6 +51,8 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
     if (mode === "hologram") {
       stopTracker();
       setGestureError(null);
+    } else {
+      setPanelOpen(true);
     }
   }, [mode, stopTracker]);
 
