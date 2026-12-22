@@ -1,0 +1,106 @@
+{
+  "moduleId": "pendulum",
+  "title": "Simple Pendulum",
+  "level": "secondary_school",
+  "nodes": [
+    {
+      "id": "simple_pendulum",
+      "label": "Simple Pendulum",
+      "keywords": ["pendulum", "swing", "oscillation", "oscillate", "back and forth", "simple harmonic"],
+      "summary": "A simple pendulum is a heavy point-like bob hanging from a light string or rod attached to a fixed pivot so it swings freely under gravity."
+    },
+    {
+      "id": "pivot",
+      "label": "Pivot",
+      "keywords": ["pivot", "support", "hinge", "fixed point", "top", "stand", "cross arm"],
+      "summary": "The pivot is the fixed support point at the top of the pendulum around which the rod and bob swing back and forth."
+    },
+    {
+      "id": "bob",
+      "label": "Bob",
+      "keywords": ["bob", "weight", "ball", "sphere", "mass", "heavy"],
+      "summary": "The bob is the small heavy mass at the bottom end of the pendulum string or rod that carries most of the pendulum's mass and oscillates under gravity."
+    },
+    {
+      "id": "string_rod",
+      "label": "String or Rod",
+      "keywords": ["string", "rod", "cord", "wire", "arm", "thread"],
+      "summary": "The string or rod connects the bob to the pivot and holds the bob at a fixed distance equal to the pendulum length."
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "keywords": ["length", "longer", "shorter", "long", "short", "distance", "l"],
+      "summary": "The effective length L is the distance from the pivot point to the center of the bob. Making the pendulum longer makes it swing more slowly and increases the time period; making it shorter makes it swing faster.",
+      "formula": "T proportional to sqrt(L)"
+    },
+    {
+      "id": "gravity",
+      "label": "Gravity",
+      "keywords": ["gravity", "gravitational", "g", "moon", "earth", "planet", "pull", "acceleration"],
+      "summary": "Gravity is the downward pull that accelerates the bob back toward the lowest center position. Stronger gravity makes the pendulum swing faster and reduces the time period, while weaker gravity like on the Moon makes it swing slower.",
+      "formula": "T proportional to 1 / sqrt(g)"
+    },
+    {
+      "id": "time_period",
+      "label": "Time Period",
+      "keywords": ["time period", "period", "t", "one swing", "one oscillation", "complete cycle", "how long", "slow", "fast", "slower", "faster"],
+      "summary": "The time period T is the time taken for one complete back-and-forth swing of the pendulum. For small angles it depends only on the length L and gravitational acceleration g.",
+      "formula": "T = 2 * pi * sqrt(L / g)"
+    },
+    {
+      "id": "frequency",
+      "label": "Frequency",
+      "keywords": ["frequency", "hertz", "hz", "cycles per second", "swings per second", "f"],
+      "summary": "Frequency is the number of complete oscillations the pendulum makes each second. It is the inverse of the time period.",
+      "formula": "f = 1 / T"
+    },
+    {
+      "id": "amplitude",
+      "label": "Amplitude",
+      "keywords": ["amplitude", "angle", "release angle", "displacement", "how high", "wide", "small angle"],
+      "summary": "Amplitude is the maximum distance or angle the bob moves away from the vertical rest position. For small angles under about 15 degrees, changing the amplitude has almost no effect on the time period."
+    },
+    {
+      "id": "mass_independence",
+      "label": "Mass Independence",
+      "keywords": ["mass", "heavier", "lighter", "weight of bob", "heavy bob", "light bob"],
+      "summary": "The time period of an ideal simple pendulum does not depend on the mass of the bob. A heavier bob experiences a larger gravitational pull but also has proportionally larger inertia, so both effects cancel."
+    },
+    {
+      "id": "restoring_force",
+      "label": "Restoring Force",
+      "keywords": ["restoring force", "force", "pull back", "equilibrium", "mean position", "center"],
+      "summary": "When the bob is pulled to one side, a component of gravity always pulls it back toward the lowest equilibrium position. That force is the restoring force.",
+      "formula": "F = -m * g * sin(theta)"
+    },
+    {
+      "id": "energy",
+      "label": "Potential and Kinetic Energy",
+      "keywords": ["energy", "kinetic", "potential", "speed", "velocity", "fastest", "slowest", "highest", "lowest", "conservation"],
+      "summary": "At the highest points of the swing the bob stops momentarily so its potential energy is maximum and kinetic energy is zero. At the lowest center point the bob moves fastest so kinetic energy is maximum and potential energy is minimum."
+    },
+    {
+      "id": "damping",
+      "label": "Damping and Friction",
+      "keywords": ["damping", "damp", "friction", "air resistance", "drag", "slow down", "eventually stop", "why stop", "lose energy"],
+      "summary": "In real life a swinging pendulum gradually slows down and eventually stops because air resistance and friction at the pivot remove mechanical energy from the motion as heat."
+    }
+  ],
+  "edges": [
+    { "from": "bob", "to": "simple_pendulum", "relation": "part_of" },
+    { "from": "string_rod", "to": "simple_pendulum", "relation": "part_of" },
+    { "from": "pivot", "to": "simple_pendulum", "relation": "part_of" },
+    { "from": "string_rod", "to": "length", "relation": "determines", "note": "distance from pivot to bob center" },
+    { "from": "length", "to": "time_period", "relation": "increases", "note": "longer pendulum has a longer time period" },
+    { "from": "gravity", "to": "time_period", "relation": "inversely_affects", "note": "stronger gravity gives a shorter time period" },
+    { "from": "time_period", "to": "frequency", "relation": "inverse_of", "note": "f equals 1 divided by T" },
+    { "from": "mass_independence", "to": "time_period", "relation": "does_not_change", "note": "heavier or lighter bobs swing with the same ideal period" },
+    { "from": "amplitude", "to": "time_period", "relation": "almost_no_effect_at_small_angles", "note": "holds below roughly 15 degrees" },
+    { "from": "gravity", "to": "restoring_force", "relation": "causes", "note": "pulls the displaced bob back toward the center" },
+    { "from": "restoring_force", "to": "simple_pendulum", "relation": "drives_oscillation_of" },
+    { "from": "simple_pendulum", "to": "energy", "relation": "exchanges", "note": "potential energy converts to kinetic energy and back" },
+    { "from": "damping", "to": "energy", "relation": "removes", "note": "air drag and pivot friction reduce swing amplitude over time" },
+    { "from": "damping", "to": "amplitude", "relation": "gradually_reduces" }
+  ]
+}

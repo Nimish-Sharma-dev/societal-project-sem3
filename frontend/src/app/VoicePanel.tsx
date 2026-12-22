@@ -1,0 +1,241 @@
+import { useRef, useState, type FormEvent } from "react";
+import { t } from "../locales";
+import { askQuestion, sendVoiceClip } from "../services/api";
+import { AudioPlayer } from "../services/audioPlayer";
+import { WavRecorder } from "../services/audioRecorder";
+import type { ControlAction } from "../types/module";
+
+interface VoicePanelProps {
+  moduleId: string;
+  onAction: (action: ControlAction) => void;
+  compact?: boolean;
+}
+
+interface ExchangeState {
+  transcript?: string;
+  commandAction?: ControlAction;
+  answer?: string;
+  grounded?: boolean;
+  llmCalled?: boolean;
+  concepts?: string[];
+  audioBase64?: string | null;
+  audioMime?: string | null;
+}
+
+export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelProps) {
+  const recorderRef = useRef<WavRecorder | null>(null);
+  const playerRef = useRef<AudioPlayer | null>(null);
+  if (!recorderRef.current) recorderRef.current = new WavRecorder();
+  if (!playerRef.current) playerRef.current = new AudioPlayer();
+
+  const [recording, setRecording] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [typedQuestion, setTypedQuestion] = useState("");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [exchange, setExchange] = useState<ExchangeState | null>(null);
+
+  const playAudio = (b64: string, mime = "audio/wav") => {
+    setPlaying(true);
+    playerRef.current?.playBase64(b64, mime, () => setPlaying(false)).catch(() => {
+      setPlaying(false);
+      setNotice(t("voice.ttsUnavailable"));
+    });
+  };
+
+  const stopAudio = () => {
+    playerRef.current?.stop();
+    setPlaying(false);
+  };
+
+  const toggleRecording = async () => {
+    const recorder = recorderRef.current;
+    if (!recorder || busy) return;
+    setNotice(null);
+
+    if (!recording) {
+      stopAudio();
+      try {
+        await recorder.start();
+        setRecording(true);
+      } catch {
+        setNotice(`${t("voice.micError")} ${t("voice.micHttpsHint")}`);
+      }
+      return;
+    }
+
+    setRecording(false);
+    setBusy(true);
+    try {
+      const wavBlob = await recorder.stop();
+      const resp = await sendVoiceClip(moduleId, wavBlob, true);
+
+      if (resp.stt_error) {
+        setNotice(`${t("voice.sttError")} (${resp.stt_error})`);
+        return;
+      }
+      if (resp.type === "empty" || !resp.transcript) {
+        setNotice(t("voice.emptySpeech"));
+        return;
+      }
+      if (resp.type === "command" && resp.action) {
+        onAction(resp.action);
+        setExchange({
+          transcript: resp.transcript,
+          commandAction: resp.action,
+          llmCalled: false,
+        });
+        return;
+      }
+
+      setExchange({
+        transcript: resp.transcript,
+        answer: resp.answer ?? "",
+        grounded: resp.grounded ?? undefined,
+        llmCalled: resp.llm_called,
+        concepts: resp.matched_concepts,
+        audioBase64: resp.audio_base64,
+        audioMime: resp.audio_mime,
+      });
+
+      if (resp.ollama_error) {
+        setNotice(t("voice.ollamaUnavailable"));
+      } else if (resp.tts_error) {
+        setNotice(t("voice.ttsUnavailable"));
+      }
+
+      if (resp.audio_base64) {
+        playAudio(resp.audio_base64, resp.audio_mime ?? "audio/wav");
+      }
+    } catch {
+      setNotice(t("voice.requestFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleTypedSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const q = typedQuestion.trim();
+    if (!q || busy) return;
+    stopAudio();
+    setNotice(null);
+    setBusy(true);
+    try {
+      const resp = await askQuestion(moduleId, q, true);
+      setExchange({
+        transcript: q,
+        answer: resp.answer,
+        grounded: resp.grounded,
+        llmCalled: resp.llm_called,
+        concepts: resp.matched_concepts,
+        audioBase64: resp.audio_base64,
+        audioMime: resp.audio_mime,
+      });
+      setTypedQuestion("");
+      if (resp.ollama_error) {
+        setNotice(t("voice.ollamaUnavailable"));
+      } else if (resp.tts_error) {
+        setNotice(t("voice.ttsUnavailable"));
+      }
+      if (resp.audio_base64) {
+        playAudio(resp.audio_base64, resp.audio_mime ?? "audio/wav");
+      }
+    } catch {
+      setNotice(t("voice.requestFailed"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="panel-section" aria-label={t("voice.heading")}>
+      <div className="section-header">
+        <h2>{t("voice.heading")}</h2>
+        <button
+          type="button"
+          className={`btn btn-ptt ${recording ? "btn-recording" : ""}`}
+          onClick={toggleRecording}
+          disabled={busy}
+        >
+          {busy
+            ? t("voice.processing")
+            : recording
+              ? t("voice.stopRecording")
+              : t("voice.pushToTalk")}
+        </button>
+      </div>
+
+      {!compact && (
+        <p className="muted-line">
+          {t("voice.commandHint")} {t("voice.questionHint")}
+        </p>
+      )}
+
+      {notice && (
+        <div className="notice-banner" role="alert">
+          {notice}
+        </div>
+      )}
+
+      {exchange && (
+        <div className="exchange-card">
+          {exchange.transcript && (
+            <p className="exchange-line">
+              <span className="exchange-label">{t("voice.youSaid")}:</span> {exchange.transcript}
+            </p>
+          )}
+          {exchange.commandAction && (
+            <p className="exchange-meta pill-ok">
+              {t("voice.commandExecuted")} → <strong>{t(`controls.${exchange.commandAction}`)}</strong>
+            </p>
+          )}
+          {exchange.answer && (
+            <>
+              <p className="exchange-line">
+                <span className="exchange-label">{t("voice.tutorAnswer")}:</span> {exchange.answer}
+              </p>
+              <div className="exchange-footer">
+                <span className={`pill ${exchange.grounded ? "pill-ok" : "pill-warn"}`}>
+                  {exchange.grounded ? t("voice.groundedLabel") : t("voice.outOfScopeLabel")}
+                </span>
+                {exchange.audioBase64 && (
+                  <button
+                    type="button"
+                    className="btn btn-small"
+                    onClick={() =>
+                      playing
+                        ? stopAudio()
+                        : playAudio(exchange.audioBase64!, exchange.audioMime ?? "audio/wav")
+                    }
+                  >
+                    {playing ? t("voice.stopAudio") : t("voice.replayAudio")}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      <form className="typed-form" onSubmit={handleTypedSubmit}>
+        <label htmlFor="typed-question-input" className="muted-line">
+          {t("voice.typedLabel")}
+        </label>
+        <div className="typed-row">
+          <input
+            id="typed-question-input"
+            type="text"
+            value={typedQuestion}
+            onChange={(e) => setTypedQuestion(e.target.value)}
+            placeholder={t("voice.typedPlaceholder")}
+            disabled={busy}
+          />
+          <button type="submit" className="btn btn-primary" disabled={busy || !typedQuestion.trim()}>
+            {busy ? t("voice.asking") : t("voice.askButton")}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
