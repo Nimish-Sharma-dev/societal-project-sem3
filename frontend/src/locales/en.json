@@ -1,6 +1,10 @@
 {
   "app": {
     "title": "Pepper's Ghost Physics Lab",
+    "brand": "Physics Lab",
+    "brandCaption": "Learning workspace",
+    "localLab": "Local learning lab",
+    "localCaption": "Runs on your laptop",
     "subtitle": "Interactive 3D physics learning platform for laptop and phone.",
     "offlineNote": "Runs locally after setup — no internet required during class.",
     "backHome": "All Modules",
@@ -10,6 +14,65 @@
     "speechInput": "Whisper",
     "speechOutput": "Kokoro",
     "localServiceOffline": "Local voice service unreachable (viewer & buttons still work)"
+  },
+  "nav": {
+    "label": "Workspace",
+    "openMenu": "Menu",
+    "closeMenu": "Close",
+    "learning": "Learning",
+    "dashboard": "Dashboard",
+    "modules": "Module library",
+    "saved": "Saved modules",
+    "guide": "Lab guide",
+    "status": "Service status",
+    "workspace": "Simulation"
+  },
+  "dashboard": {
+    "eyebrow": "Learning workspace",
+    "subtitle": "Explore physics in 3D and ask questions as you learn.",
+    "featured": "Featured module",
+    "pendulumDiagram": "Pendulum diagram",
+    "recent": "Recently opened",
+    "allModules": "View all modules",
+    "noRecent": "No recent modules",
+    "noRecentHint": "Modules you open will appear here.",
+    "getStarted": "Getting started",
+    "guideTitle": "Using the lab",
+    "guideHint": "Learn about controls, voice and hologram mode."
+  },
+  "library": {
+    "hint": "Browse the available physics simulations.",
+    "savedHint": "Your bookmarked modules on this device.",
+    "search": "Search modules",
+    "save": "Save module",
+    "saved": "Saved",
+    "addSaved": "Save module",
+    "removeSaved": "Remove saved module",
+    "noSaved": "No saved modules yet.",
+    "noResults": "No modules match your search.",
+    "notReady": "Not available"
+  },
+  "guide": {
+    "subtitle": "A short guide to exploring a simulation.",
+    "screen": "Screen controls",
+    "screenText": "Drag the model to rotate it. Use the controls to zoom, pause, start or reset the simulation.",
+    "gestures": "Hand gestures",
+    "gesturesText": "Turn on hand gestures in screen mode. Pinch to stop, move an open palm to rotate, and move two hands apart or together to zoom.",
+    "voice": "Voice and questions",
+    "voiceText": "Tap to speak, then stop and send. Say a control command or ask about the open module. You can also type a question in screen mode.",
+    "hologram": "Hologram mode",
+    "hologramText": "Choose hologram mode for one centred view on black. Use voice to control the simulation and toggle the vertical flip to match the reflection."
+  },
+  "status": {
+    "subtitle": "Check the local services used for voice and questions.",
+    "ready": "Services ready",
+    "check": "Check services",
+    "partial": "Some services are not ready",
+    "unreachable": "Local service unavailable",
+    "available": "Ready",
+    "notReady": "Not ready",
+    "refresh": "Refresh status",
+    "startHint": "Start the local demo service, then refresh this page. The viewer and buttons can still work without voice."
   },
   "home": {
     "heading": "Physics Modules",
@@ -30,7 +93,7 @@
     "screen": "Screen Mode",
     "hologram": "Hologram Mode",
     "hologramHint": "Single centred view on black for a single-sheet Pepper's Ghost box. Voice control only — hand gestures are off.",
-    "screenHint": "Black background with no camera preview shown. Pinch to stop, move an open palm to rotate, and move two hands apart or together to zoom.",
+    "screenHint": "Drag the model to rotate. Turn on hand gestures to control it with your camera.",
     "verticalFlip": "Vertical Flip",
     "flipOn": "Flip: On",
     "flipOff": "Flip: Off",
@@ -67,7 +130,7 @@
     "unsupported": "Camera API is unavailable. On phones, open this app over HTTPS."
   },
   "voice": {
-    "heading": "Voice & Doubts",
+    "heading": "Voice tutor",
     "pushToTalk": "Tap to Speak",
     "stopRecording": "Recording · Stop & Send",
     "processing": "Thinking locally…",

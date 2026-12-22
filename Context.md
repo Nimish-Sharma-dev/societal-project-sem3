@@ -2,6 +2,8 @@
 
 ## Current state
 
+The frontend now uses a white learning workspace with dashboard, searchable library, saved modules, guide and service status pages. Browser storage holds saved modules and recent visits. The screen viewer remains black for the simulation and the hologram view retains its full-display layout.
+
 The first complete module (**Simple Pendulum**) was merged in PR #1 with:
 
 - **Frontend (`frontend/`)**: React + TypeScript + Vite + Three.js + `cannon-es` + `@mediapipe/tasks-vision`.

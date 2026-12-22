@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-08-29 — Learning workspace
+
+- Replaced the dark catalog shell with a white responsive workspace.
+- Added dashboard, searchable module library, saved modules, guide and service status pages.
+- Stored saved modules and recent visits in browser storage. Kept the black simulation canvas and full-display hologram mode.
+- Verified desktop and phone browser layouts, library search, saving, simulation navigation and hologram mode. Frontend typecheck, tests and production build passed.
+- Reviewed agent instructions and skills workflows. Existing guidance remains applicable.
+
 ## 2026-12-22 — Follow-up to merged PR #1
 
 - Restricted manual simulation input to screen mode and moved hologram push-to-talk into the toolbar. Added tracker cancellation, recording and playback cleanup, and offline asset reporting with selective retries.

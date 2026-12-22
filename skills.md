@@ -49,4 +49,6 @@ When the user or applicable instructions authorize agents, divide work by clear 
 
 ## Regression checks for mode changes
 
+For workspace changes, check the dashboard, library search, saved modules, guide and service status at desktop and phone widths. Verify that saved and recent modules persist in the browser and that hologram mode hides the workspace navigation.
+
 Delay camera permission, enter hologram mode, then grant access. Verify the returned track ends and screen mode can start tracking again. Repeat with a pending microphone request and hide the panel. Check both widths with simulated media before hardware testing. Run the offline setup script with --check to audit the cache without downloading.

@@ -18,6 +18,8 @@ The speech layer (`backend/app/speech/`) and FastRTC stream adapter (`backend/ap
 
 ## Implemented repository layout
 
+The browser shell in `frontend/src/app/LabLayout.tsx` provides responsive navigation. `navigation.ts` maps hash routes, `LearningPages.tsx` renders the dashboard and learning pages, and `learningStorage.ts` stores saved modules and recent visits on the device. The simulation uses the existing viewer and voice controls. Hologram mode hides the workspace shell so the black display fills the screen.
+
 ```text
 frontend/
   src/

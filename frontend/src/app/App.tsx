@@ -1,92 +1,65 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { t } from "../locales";
 import { fetchHealth, fetchModules } from "../services/api";
 import type { HealthResponse, ModuleEntry } from "../types/module";
-import { HomePage } from "./HomePage";
+import { LabLayout } from "./LabLayout";
+import { Dashboard, Guide, Library, ServiceStatus } from "./LearningPages";
 import { ModulePage } from "./ModulePage";
-
-function parseRouteModuleId(): string | null {
-  const hash = window.location.hash || "";
-  const match = hash.match(/^#\/module\/([a-zA-Z0-9_-]+)$/);
-  return match ? match[1] : null;
-}
+import { parseRoute, type Route } from "./navigation";
+import { readHistory, recordVisit, toggleSaved, writeHistory } from "./learningStorage";
 
 export function App() {
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
   const [modules, setModules] = useState<ModuleEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [activeId, setActiveId] = useState<string | null>(() => parseRouteModuleId());
+  const [checking, setChecking] = useState(false);
+  const [history, setHistory] = useState(readHistory);
 
   useEffect(() => {
-    const onHashChange = () => setActiveId(parseRouteModuleId());
+    const onHashChange = () => setRoute(parseRoute(window.location.hash));
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    fetchModules()
-      .then((list) => {
-        if (!active) return;
-        setModules(list);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err instanceof Error ? err.message : String(err));
-        setLoading(false);
-      });
-
-    fetchHealth()
-      .then((h) => {
-        if (active) setHealth(h);
-      })
-      .catch(() => {
-        if (active) setHealth(null);
-      });
-
-    return () => {
-      active = false;
-    };
+  const refreshHealth = useCallback(async () => {
+    setChecking(true);
+    try { setHealth(await fetchHealth()); } catch { setHealth(null); } finally { setChecking(false); }
   }, []);
 
-  const openModule = (id: string) => {
-    window.location.hash = `#/module/${id}`;
-    setActiveId(id);
-  };
+  useEffect(() => {
+    let active = true;
+    fetchModules().then((list) => {
+      if (active) { setModules(list); setLoading(false); }
+    }).catch((err) => {
+      if (active) { setError(String(err)); setLoading(false); }
+    });
+    void refreshHealth();
+    return () => { active = false; };
+  }, [refreshHealth]);
 
-  const goHome = () => {
-    window.location.hash = "#/";
-    setActiveId(null);
-  };
+  useEffect(() => { writeHistory(history); }, [history]);
+  const selected = route.page === "module" ? modules.find((m) => m.id === route.moduleId && m.ready) : undefined;
+  const selectedId = selected?.id;
+  useEffect(() => {
+    if (selectedId) setHistory((previous) => recordVisit(previous, selectedId));
+  }, [selectedId]);
 
-  if (activeId) {
-    const selected = modules.find((m) => m.id === activeId);
-    if (selected) {
-      return <ModulePage module={selected} onBackHome={goHome} />;
-    }
-    if (!loading) {
-      return (
-        <main className="home-shell">
-          <div className="notice-banner" role="alert">
-            {t("errors.moduleNotFound")}
-          </div>
-          <button type="button" className="btn btn-primary" onClick={goHome}>
-            {t("app.backHome")}
-          </button>
-        </main>
-      );
-    }
+  const onSave = (id: string) => setHistory((previous) => toggleSaved(previous, id));
+  const listProps = { modules, history, onSave, loading, error };
+  let content;
+  switch (route.page) {
+    case "modules": content = <Library {...listProps} savedOnly={false} key="modules" />; break;
+    case "saved": content = <Library {...listProps} savedOnly key="saved" />; break;
+    case "guide": content = <Guide />; break;
+    case "status": content = <ServiceStatus health={health} checking={checking} onRefresh={() => void refreshHealth()} />; break;
+    case "module":
+      content = selected ? <ModulePage key={selected.id} module={selected} onBackHome={() => { window.location.hash = "#/modules"; }} />
+        : <main><p role="status">{t(loading ? "app.loading" : "errors.moduleNotFound")}</p>
+          <a className="btn btn-primary" href="#/modules">{t("dashboard.allModules")}</a></main>;
+      break;
+    default: content = <Dashboard {...listProps} />;
   }
-
-  return (
-    <HomePage
-      modules={modules}
-      loading={loading}
-      error={error}
-      health={health}
-      onSelectModule={openModule}
-    />
-  );
+  return <LabLayout route={route} health={health}>{content}</LabLayout>;
 }

@@ -28,3 +28,7 @@ Ask me for any missing files. Build and test one module first.
 
 - Keep push-to-talk and its recording indicator outside the single hologram view. Disable drag, wheel and simulation shortcuts there. Cancel pending camera and microphone work on exit.
 - Report required and optional offline assets and fail setup when required items are missing.
+
+### 2026-08-29 — Learning workspace
+
+- Use a simple white interface with clear words, a dashboard and useful pages. Keep the running simulation in the main area and secondary controls beside it where space permits. Avoid placeholder actions and keep existing features accessible.

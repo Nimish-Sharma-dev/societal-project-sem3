@@ -4,6 +4,8 @@ A local-first physics learning demo for students in tier 2 and tier 3 cities. St
 
 ## Project status
 
+The white learning workspace includes a dashboard, searchable module library, saved modules, a lab guide and local service status. Saved and recently opened modules are stored in the current browser. The simulation stays in the main workspace with controls alongside it on wide screens and below it on phones. Hologram mode uses the full black display with a compact toolbar.
+
 The first end-to-end module (**Simple Pendulum**) is implemented and verified locally:
 
 - Home page listing modules from `frontend/public/modules/catalog.json` (served via `/api/modules` with static fallback).
