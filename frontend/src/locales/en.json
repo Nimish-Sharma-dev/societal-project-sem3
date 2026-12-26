@@ -15,6 +15,20 @@
     "speechOutput": "Kokoro",
     "localServiceOffline": "Local voice service unreachable (viewer & buttons still work)"
   },
+  "landing": {
+    "kicker": "Interactive physics learning",
+    "title": "Bring physics to life.",
+    "description": "Pepper’s Ghost Physics Lab helps students explore physics through interactive 3D simulations, voice-guided learning and hologram-ready views.",
+    "openDashboard": "Go to dashboard",
+    "note": "No login required.",
+    "featuresLabel": "Project features",
+    "feature3d": "Explore in 3D",
+    "feature3dText": "Rotate, zoom and pause simulations to understand how physics works.",
+    "featureHologram": "Hologram mode",
+    "featureHologramText": "Use a single-sheet Pepper’s Ghost box to view a reflected simulation.",
+    "featureLocal": "Local voice tutor",
+    "featureLocalText": "Ask questions by voice or text. Learning tools run locally after setup."
+  },
   "nav": {
     "label": "Workspace",
     "openMenu": "Menu",

@@ -32,3 +32,7 @@ Ask me for any missing files. Build and test one module first.
 ### 2026-08-29 — Learning workspace
 
 - Use a simple white interface with clear words, a dashboard and useful pages. Keep the running simulation in the main area and secondary controls beside it where space permits. Avoid placeholder actions and keep existing features accessible.
+
+### 2026-12-26 — Project introduction
+
+- Add a landing page explaining the project with a button to open the dashboard directly. No login page is needed.

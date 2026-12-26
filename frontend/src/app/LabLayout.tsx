@@ -4,7 +4,7 @@ import type { HealthResponse } from "../types/module";
 import { Icon, LabMark, type IconName } from "./Icons";
 import { routeHash, type Page, type Route } from "./navigation";
 
-const navigation: Array<{ page: Exclude<Page, "module">; icon: IconName }> = [
+const navigation: Array<{ page: Exclude<Page, "module" | "landing">; icon: IconName }> = [
   { page: "dashboard", icon: "dashboard" },
   { page: "modules", icon: "modules" },
   { page: "saved", icon: "saved" },
@@ -48,7 +48,7 @@ export function LabLayout({ route, health, children }: { route: Route; health: H
     <div className="lab-main">
       <header className="lab-header">
         <div className="breadcrumb"><span>{t("app.brand")}</span><span aria-hidden="true">/</span>
-          <strong>{route.page === "module" ? t("nav.workspace") : t(`nav.${route.page}`)}</strong></div>
+          <strong>{route.page === "module" ? t("nav.workspace") : route.page === "landing" ? t("app.brand") : t(`nav.${route.page}`)}</strong></div>
         <a href="#/status" className="service-link"><span className={ready ? "status-dot ready" : "status-dot"} />
           {t(ready ? "status.ready" : "status.check")}</a>
       </header>

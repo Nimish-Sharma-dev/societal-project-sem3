@@ -6,11 +6,18 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("workspace navigation", () => {
   it("round trips every page and module route", () => {
-    for (const page of ["dashboard", "modules", "saved", "guide", "status"] as const) {
+    for (const page of ["landing", "dashboard", "modules", "saved", "guide", "status"] as const) {
       expect(parseRoute(routeHash({ page }))).toEqual({ page });
     }
     const route = { page: "module", moduleId: "pendulum" } as const;
     expect(parseRoute(routeHash(route))).toEqual(route);
+  });
+
+  it("opens the introduction at the root and the dashboard directly", () => {
+    expect(parseRoute("")).toEqual({ page: "landing" });
+    expect(parseRoute("#/")).toEqual({ page: "landing" });
+    expect(routeHash({ page: "dashboard" })).toBe("#/dashboard");
+    expect(parseRoute("#/dashboard")).toEqual({ page: "dashboard" });
   });
 
   it("falls back to the dashboard for unknown routes", () => {

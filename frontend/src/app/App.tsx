@@ -3,6 +3,7 @@ import { t } from "../locales";
 import { fetchHealth, fetchModules } from "../services/api";
 import type { HealthResponse, ModuleEntry } from "../types/module";
 import { LabLayout } from "./LabLayout";
+import { LandingPage } from "./LandingPage";
 import { Dashboard, Guide, Library, ServiceStatus } from "./LearningPages";
 import { ModulePage } from "./ModulePage";
 import { parseRoute, type Route } from "./navigation";
@@ -48,6 +49,7 @@ export function App() {
 
   const onSave = (id: string) => setHistory((previous) => toggleSaved(previous, id));
   const listProps = { modules, history, onSave, loading, error };
+  if (route.page === "landing") return <LandingPage />;
   let content;
   switch (route.page) {
     case "modules": content = <Library {...listProps} savedOnly={false} key="modules" />; break;

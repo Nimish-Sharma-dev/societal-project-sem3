@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-26 — Project landing page
+
+- Added a responsive project introduction with an original SVG illustration, feature summaries and a direct dashboard link. No authentication was added.
+- The root route opens the introduction and `#/dashboard` opens the workspace. Existing module and workspace routes remain available.
+- Frontend typecheck, 27 Vitest tests and the production build passed. Vite reported its existing large-chunk warning. Browser and physical phone layouts were not tested in this change.
+- Reviewed AGENTS.md and skills.md. Existing development and documentation workflows remain applicable.
+
 ## 2026-08-29 — Learning workspace
 
 - Replaced the dark catalog shell with a white responsive workspace.

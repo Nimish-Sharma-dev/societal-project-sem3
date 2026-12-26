@@ -4,7 +4,7 @@ A local-first physics learning demo for students in tier 2 and tier 3 cities. St
 
 ## Project status
 
-The white learning workspace includes a dashboard, searchable module library, saved modules, a lab guide and local service status. Saved and recently opened modules are stored in the current browser. The simulation stays in the main workspace with controls alongside it on wide screens and below it on phones. Hologram mode uses the full black display with a compact toolbar.
+The entry page introduces the project and offers a **Go to dashboard** link. No login is required. The white learning workspace includes a dashboard, searchable module library, saved modules, a lab guide and local service status. Saved and recently opened modules are stored in the current browser. The simulation stays in the main workspace with controls alongside it on wide screens and below it on phones. Hologram mode uses the full black display with a compact toolbar.
 
 The first end-to-end module (**Simple Pendulum**) is implemented and verified locally:
 
@@ -22,7 +22,7 @@ The first end-to-end module (**Simple Pendulum**) is implemented and verified lo
 
 ```text
 Laptop or phone browser (HTTPS, single origin)
-  Home → ModuleViewer (Three.js GLTFLoader + Box3 centring + cannon-es)
+  Landing → Dashboard → ModuleViewer (Three.js GLTFLoader + Box3 centring + cannon-es)
                 ↑                    ↑
          shared ControlStore   screen-only MediaPipe (hidden video)
                 ↑                    ↑
@@ -96,7 +96,7 @@ On macOS/Linux:
 ./scripts/run_demo.sh --offline
 ```
 
-Open `https://localhost:8443` on the laptop, or `https://<laptop-lan-ip>:8443` on a phone connected to the same Wi-Fi/hotspot (accept the self-signed certificate warning once on first visit so microphone and camera permissions work).
+Open `https://localhost:8443` on the laptop, or `https://<laptop-lan-ip>:8443` on a phone connected to the same Wi-Fi/hotspot (accept the self-signed certificate warning once on first visit so microphone and camera permissions work). Select **Go to dashboard**, or open `#/dashboard` directly.
 
 To regenerate the original procedural pendulum GLB:
 
