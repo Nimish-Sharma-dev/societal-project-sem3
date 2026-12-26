@@ -8,7 +8,9 @@ const navigation: Array<{ page: Exclude<Page, "module" | "landing">; icon: IconN
   { page: "dashboard", icon: "dashboard" },
   { page: "modules", icon: "modules" },
   { page: "saved", icon: "saved" },
+  { page: "progress", icon: "progress" },
   { page: "guide", icon: "guide" },
+  { page: "about", icon: "about" },
   { page: "status", icon: "status" },
 ];
 

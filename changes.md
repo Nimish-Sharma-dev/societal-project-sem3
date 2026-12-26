@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-26 — Project information and learning activity
+
+- Added About the project and Learning activity pages to the workspace navigation and App routes.
+- Activity shows saved and recently opened modules using existing local browser history. It does not track completion.
+- Frontend typecheck, 27 tests and production build passed. Vite reported a large-chunk warning. Browser layouts were not tested in this change.
+- Reviewed AGENTS.md and skills.md. Existing workflow and agent rules remain applicable.
+
 ## 2026-12-26 — Project landing page
 
 - Added a responsive project introduction with an original SVG illustration, feature summaries and a direct dashboard link. No authentication was added.

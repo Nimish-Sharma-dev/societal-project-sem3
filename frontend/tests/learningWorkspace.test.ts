@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("workspace navigation", () => {
   it("round trips every page and module route", () => {
-    for (const page of ["landing", "dashboard", "modules", "saved", "guide", "status"] as const) {
+    for (const page of ["landing", "dashboard", "modules", "saved", "progress", "about", "guide", "status"] as const) {
       expect(parseRoute(routeHash({ page }))).toEqual({ page });
     }
     const route = { page: "module", moduleId: "pendulum" } as const;

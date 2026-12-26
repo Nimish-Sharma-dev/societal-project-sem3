@@ -4,6 +4,7 @@ import { fetchHealth, fetchModules } from "../services/api";
 import type { HealthResponse, ModuleEntry } from "../types/module";
 import { LabLayout } from "./LabLayout";
 import { LandingPage } from "./LandingPage";
+import { AboutPage, ProgressPage } from "./ProjectPages";
 import { Dashboard, Guide, Library, ServiceStatus } from "./LearningPages";
 import { ModulePage } from "./ModulePage";
 import { parseRoute, type Route } from "./navigation";
@@ -55,6 +56,8 @@ export function App() {
     case "modules": content = <Library {...listProps} savedOnly={false} key="modules" />; break;
     case "saved": content = <Library {...listProps} savedOnly key="saved" />; break;
     case "guide": content = <Guide />; break;
+    case "about": content = <AboutPage />; break;
+    case "progress": content = <ProgressPage modules={modules} history={history} loading={loading} error={error} />; break;
     case "status": content = <ServiceStatus health={health} checking={checking} onRefresh={() => void refreshHealth()} />; break;
     case "module":
       content = selected ? <ModulePage key={selected.id} module={selected} onBackHome={() => { window.location.hash = "#/modules"; }} />

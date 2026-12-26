@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { t } from "../locales";
 
 export type IconName = "dashboard" | "modules" | "saved" | "guide" | "status" | "arrow" | "search" |
-  "bookmark" | "lab" | "clock" | "check" | "mic" | "hand" | "screen" | "menu";
+  "bookmark" | "lab" | "clock" | "check" | "mic" | "hand" | "screen" | "menu" | "progress" | "about";
 
 const paths: Record<IconName, React.ReactNode> = {
   dashboard: <><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="15" y="3" width="6" height="8" rx="2" /><rect x="3" y="15" width="8" height="6" rx="2" /><rect x="15" y="15" width="6" height="6" rx="2" /></>,
@@ -10,6 +10,8 @@ const paths: Record<IconName, React.ReactNode> = {
   saved: <path d="M6 3.5h12v17l-6-4-6 4z" />,
   guide: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.6 2.6 0 1 1 4.3 2c-1.4 1-1.8 1.6-1.8 3" /><path d="M12 17h.01" /></>,
   status: <><path d="M3 12h4l2.5-6 4 12 3-8 1.5 2H21" /></>,
+  progress: <><path d="M4 20h16M7 16v-4m5 4V8m5 8V4" /></>,
+  about: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
   arrow: <><path d="M4 12h15M14 7l5 5-5 5" /></>,
   search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></>,
   bookmark: <path d="M6 3.5h12v17l-6-4-6 4z" />,

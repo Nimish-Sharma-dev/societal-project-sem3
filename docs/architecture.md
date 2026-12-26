@@ -20,6 +20,8 @@ The speech layer (`backend/app/speech/`) and FastRTC stream adapter (`backend/ap
 
 The root hash route renders `LandingPage.tsx` without the workspace shell. Its dashboard link opens `#/dashboard` directly with no authentication. The browser shell in `frontend/src/app/LabLayout.tsx` provides responsive navigation. `navigation.ts` maps hash routes, `LearningPages.tsx` renders the dashboard and learning pages, and `learningStorage.ts` stores saved modules and recent visits on the device. The simulation uses the existing viewer and voice controls. Hologram mode hides the workspace shell so the black display fills the screen.
 
+`ProjectPages.tsx` provides the About and Learning Activity pages. Activity derives its counts from the current catalog and browser history and does not track completion.
+
 ```text
 frontend/
   src/

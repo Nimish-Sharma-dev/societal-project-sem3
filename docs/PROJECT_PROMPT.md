@@ -36,3 +36,7 @@ Ask me for any missing files. Build and test one module first.
 ### 2026-12-26 — Project introduction
 
 - Add a landing page explaining the project with a button to open the dashboard directly. No login page is needed.
+
+### 2026-12-26 — Additional workspace pages
+
+- Add more pages connected through App.tsx and push the changes. Added project information and local learning activity pages.

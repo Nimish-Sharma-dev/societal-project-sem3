@@ -37,9 +37,27 @@
     "dashboard": "Dashboard",
     "modules": "Module library",
     "saved": "Saved modules",
+    "progress": "Learning activity",
+    "about": "About the project",
     "guide": "Lab guide",
     "status": "Service status",
     "workspace": "Simulation"
+  },
+  "about": {
+    "subtitle": "Learn what the Physics Lab is designed to do.",
+    "project": "The project",
+    "projectText": "Pepper’s Ghost Physics Lab is a local-first learning demo for students, built for laptop and phone screens.",
+    "explore": "Interactive simulations",
+    "exploreText": "Explore the Simple Pendulum in 3D, rotate the model and observe how it moves.",
+    "local": "Local questions and voice",
+    "localText": "Ask a question by voice or text about the open module. The configured models run on the local laptop.",
+    "reflection": "Hologram viewing",
+    "reflectionText": "Hologram mode provides a single view for a physical Pepper’s Ghost box, with an optional vertical flip."
+  },
+  "progress": {
+    "subtitle": "See your recent module activity and saved modules on this device.",
+    "recentCount": "Recent modules",
+    "savedCount": "Saved modules"
   },
   "dashboard": {
     "eyebrow": "Learning workspace",

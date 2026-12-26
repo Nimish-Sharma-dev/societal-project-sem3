@@ -2,7 +2,7 @@
 
 ## Current state
 
-The frontend opens on a responsive project introduction with a direct dashboard link and no login. The white learning workspace includes a dashboard, searchable library, saved modules, guide and service status pages. Browser storage holds saved modules and recent visits. The screen viewer remains black for the simulation and the hologram view retains its full-display layout.
+The frontend opens on a responsive project introduction with a direct dashboard link and no login. The white learning workspace includes a dashboard, searchable library, saved modules, learning activity, project information, guide and service status pages. Learning activity summarizes saved modules and up to ten recent visits from browser storage. The screen viewer remains black for the simulation and the hologram view retains its full-display layout.
 
 The first complete module (**Simple Pendulum**) was merged in PR #1 with:
 
