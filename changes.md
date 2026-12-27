@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-26 — Pendulum render accuracy
+
+- Corrected inward-facing triangles on the bob and pivot pin, increased bob tessellation, and regenerated the GLB.
+- Centred models through the offset group to preserve root transforms. Camera fitting now accounts for swing motion, perspective and user rotation.
+- Added checks for GLB face orientation, transformed centring and projected bounds at laptop and phone aspect ratios.
+- Frontend typecheck, 29 tests and production build passed. Vite reported its large-chunk warning.
+- Reviewed AGENTS.md and skills.md. Browser rendering and physical hologram alignment remain unverified.
+
 ## 2026-12-26 — Project information and learning activity
 
 - Added About the project and Learning activity pages to the workspace navigation and App routes.

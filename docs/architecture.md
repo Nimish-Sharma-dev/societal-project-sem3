@@ -70,8 +70,8 @@ Knowledge graphs contain `nodes` (`id`, `label`, `keywords`, `summary`, optional
 
 ## Rendering and interaction
 
-- `centerModelAtOrigin()` computes world-space `Box3` bounds once at rest pose, validates non-empty finite dimensions, shifts the model inside an inner `ModelCenterOffset` group by `-center`, and exposes an outer `ModelPivotRoot` group for user rotation and scale.
-- `computeFitCameraDistance()` adapts distance for both 16:9 laptop screens and narrow portrait phones.
+- `centerModelAtOrigin()` computes precise world-space `Box3` bounds at rest, validates dimensions, and offsets the inner `ModelCenterOffset` group by `-center`. The outer `ModelPivotRoot` group handles user rotation and scale.
+- `computeSwingRadius()` samples the pivot motion and adds a margin for motion between samples. `computeSphereFitDistance()` fits that radius against the narrower camera field of view, keeping the default view stable during rotation on laptop and portrait screens.
 - `ControlStore` provides unified actions: `rotateLeft`, `rotateRight`, `zoomIn`, `zoomOut`, `stop`, `start`, and `reset`, plus continuous clamped deltas for touch drag and hand gestures.
 - **Screen mode**: pure `#000000` canvas, no visible `<video>` element. Offscreen MediaPipe `HandLandmarker` runs only while toggled on; pinch edge-triggers `stop`, single open-palm movement rotates, two hands apart/together zoom. Assets load strictly from `/mediapipe/`.
 - **Hologram mode**: single centred view on pure `#000000` canvas with vertical flip toggle (`scaleY(-1)` on canvas wrapper so HUD stays upright). The toolbar hosts push-to-talk and playback controls. Only screen mode binds drag, wheel and simulation shortcuts. Mode changes leave the Three.js scene mounted.

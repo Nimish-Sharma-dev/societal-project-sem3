@@ -5,7 +5,7 @@ import type { ControlStore } from "../controls/controlStore";
 import { t } from "../locales";
 import { DEFAULT_PENDULUM_PARAMS, PendulumSimulation } from "../modules/pendulumSimulation";
 import type { ModuleEntry, ViewerMode } from "../types/module";
-import { centerModelAtOrigin, computeFitCameraDistance, swingEnvelope } from "./centering";
+import { centerModelAtOrigin, computeSphereFitDistance, computeSwingRadius } from "./centering";
 
 interface ModuleViewerProps {
   module: ModuleEntry;
@@ -90,8 +90,7 @@ export function ModuleViewer({
     scene.add(ambient, keyLight, rimLight, fillLight);
 
     let pivotRoot: THREE.Group | null = null;
-    let modelSize: THREE.Vector3 | null = null;
-    let sweptSize: THREE.Vector3 | null = null;
+    let fitRadius: number | null = null;
     let pendulumPivotNode: THREE.Object3D | null = null;
     const simulation = module.id === "pendulum" && module.usesMechanics ? new PendulumSimulation() : null;
     let lastResetToken = controlStore.getState().resetToken;
@@ -103,11 +102,9 @@ export function ModuleViewer({
       const w = Math.max(container.clientWidth, 1);
       const h = Math.max(container.clientHeight, 1);
       camera.aspect = w / h;
-      if (modelSize) {
-        const restDistance = computeFitCameraDistance(modelSize, camera.fov, camera.aspect, 1.48);
-        const dist = sweptSize
-          ? Math.max(restDistance, computeFitCameraDistance(sweptSize, camera.fov, camera.aspect, 1.08))
-          : restDistance;
+      if (fitRadius) {
+        const dist = computeSphereFitDistance(fitRadius, camera.fov, camera.aspect);
+        camera.far = Math.max(100, dist + fitRadius * 4);
         camera.position.set(0, 0, dist);
         camera.lookAt(0, 0, 0);
       }
@@ -130,11 +127,11 @@ export function ModuleViewer({
         try {
           const centered = centerModelAtOrigin(gltf.scene);
           pivotRoot = centered.pivotRoot;
-          modelSize = centered.size;
+          fitRadius = centered.boundingRadius;
           pendulumPivotNode = gltf.scene.getObjectByName("PendulumPivot") ?? null;
 
           if (simulation && pendulumPivotNode) {
-            sweptSize = swingEnvelope(centered.size, pendulumPivotNode, DEFAULT_PENDULUM_PARAMS.initialAngleRad);
+            fitRadius = computeSwingRadius(pivotRoot, pendulumPivotNode, DEFAULT_PENDULUM_PARAMS.initialAngleRad);
             pendulumPivotNode.rotation.z = simulation.getAngleRad();
           }
 

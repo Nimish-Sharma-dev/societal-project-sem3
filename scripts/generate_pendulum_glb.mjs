@@ -108,6 +108,13 @@ function createCylinder(radius, height, radialSegs = 20, axis = "y", offset = [0
     indices.push(botCenter, botCenter + 1 + i, botCenter + 1 + i + 1);
   }
 
+  // Swapping axes for X/Z is a reflection, so reverse triangle winding.
+  if (axis !== "y") {
+    for (let i = 0; i < indices.length; i += 3) {
+      [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
+    }
+  }
+
   return { positions, normals, indices };
 }
 
@@ -137,8 +144,8 @@ function createSphere(radius, widthSegs = 28, heightSegs = 18, offset = [0, 0, 0
       const b = a + 1;
       const c = a + stride;
       const d = c + 1;
-      if (y !== 0) indices.push(a, b, d);
-      if (y !== heightSegs - 1) indices.push(a, d, c);
+      if (y !== 0) indices.push(a, d, b);
+      if (y !== heightSegs - 1) indices.push(a, c, d);
     }
   }
   return { positions, normals, indices };
@@ -321,7 +328,7 @@ function buildGlb() {
     addMesh("CrossArm", createBox(0.09, 0.07, 0.46, [0, 1.70, -0.16]), 0),
     addMesh("PivotPin", createCylinder(0.055, 0.16, 20, "z", [0, 1.70, 0.0]), 1),
     addMesh("Rod", createCylinder(0.018, 1.20, 16, "y", [0, -0.60, 0.0]), 2),
-    addMesh("Bob", createSphere(0.165, 28, 18, [0, -1.20, 0.0]), 3),
+    addMesh("Bob", createSphere(0.165, 48, 32, [0, -1.20, 0.0]), 3),
     addMesh("BobRing", createTorus(0.185, 0.016, 10, 32, [0, -1.20, 0.0]), 4),
   ];
 

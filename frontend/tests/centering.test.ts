@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { centerModelAtOrigin, computeFitCameraDistance, swingEnvelope } from "../src/viewer/centering";
+import { centerModelAtOrigin, computeSphereFitDistance, computeSwingRadius } from "../src/viewer/centering";
 
 describe("centerModelAtOrigin", () => {
   it("centres an intentionally off-origin mesh at (0, 0, 0)", () => {
@@ -44,30 +44,55 @@ describe("centerModelAtOrigin", () => {
     expect(() => centerModelAtOrigin(new THREE.Group())).toThrow("EMPTY_MODEL_BOUNDS");
   });
 
+  it("centres a rotated and scaled root without changing its local transform", () => {
+    const root = new THREE.Mesh(new THREE.BoxGeometry(2, 3, 1));
+    root.position.set(4, -2, 6);
+    root.rotation.set(0.3, 0.7, 0.2);
+    root.scale.set(2, 1, 0.5);
+    const originalPosition = root.position.clone();
+    const { pivotRoot } = centerModelAtOrigin(root);
+    const center = new THREE.Box3().setFromObject(pivotRoot, true).getCenter(new THREE.Vector3());
+    expect(center.length()).toBeLessThan(1e-6);
+    expect(root.position.equals(originalPosition)).toBe(true);
+  });
+
   it("fits portrait phone aspect farther back than widescreen laptop aspect", () => {
-    const size = new THREE.Vector3(2, 2, 1);
-    const wide = computeFitCameraDistance(size, 42, 16 / 9);
-    const portrait = computeFitCameraDistance(size, 42, 9 / 19.5);
+    const wide = computeSphereFitDistance(1, 42, 16 / 9);
+    const portrait = computeSphereFitDistance(1, 42, 9 / 19.5);
     expect(portrait).toBeGreaterThan(wide);
   });
 });
 
-it("keeps the full pendulum arc inside the portrait camera at default zoom", () => {
+it("fits the moving assembly at arbitrary rotations and portrait aspect ratios", () => {
+  const root = new THREE.Group();
   const pivot = new THREE.Group();
-  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.201));
+  pivot.position.y = 0.8;
+  const bob = new THREE.Mesh(new THREE.SphereGeometry(0.17, 24, 16));
   bob.position.y = -1.2;
   pivot.add(bob);
+  root.add(pivot, new THREE.Mesh(new THREE.BoxGeometry(1, 0.1, 0.8)));
   const amplitude = Math.PI / 5;
-  const size = swingEnvelope(new THREE.Vector3(1, 1.8, 0.6), pivot, amplitude);
-  const camera = new THREE.PerspectiveCamera(42, 390 / 695, 0.05, 100);
-  camera.position.z = computeFitCameraDistance(size, 42, camera.aspect, 1.08);
-  camera.updateMatrixWorld();
-  for (const angle of [-amplitude, 0, amplitude]) {
-    pivot.rotation.z = angle;
-    pivot.updateMatrixWorld();
-    const box = new THREE.Box3().setFromObject(bob, true);
-    for (const corner of [box.min, box.max]) {
-      expect(Math.abs(corner.project(camera).x)).toBeLessThan(0.96);
+  const radius = computeSwingRadius(root, pivot, amplitude);
+  expect(pivot.rotation.z).toBe(0);
+  for (const aspect of [9 / 19.5, 16 / 9]) {
+    const camera = new THREE.PerspectiveCamera(42, aspect, 0.05, 100);
+    camera.position.z = computeSphereFitDistance(radius, 42, aspect);
+    camera.updateMatrixWorld();
+    for (const angle of [-amplitude, -0.2, 0, 0.2, amplitude]) {
+      pivot.rotation.z = angle;
+      root.rotation.set(0.7, 1.1, 0.2);
+      root.updateMatrixWorld(true);
+      bob.geometry.computeBoundingBox();
+      const box = bob.geometry.boundingBox!;
+      for (let i = 0; i < 8; i++) {
+        const point = new THREE.Vector3(i & 1 ? box.max.x : box.min.x,
+          i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z)
+          .applyMatrix4(bob.matrixWorld).project(camera);
+        expect(Math.abs(point.x)).toBeLessThan(1);
+        expect(Math.abs(point.y)).toBeLessThan(1);
+      }
+      root.rotation.set(0, 0, 0);
     }
+    pivot.rotation.z = 0;
   }
 });

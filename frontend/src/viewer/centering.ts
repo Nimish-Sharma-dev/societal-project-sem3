@@ -20,7 +20,7 @@ export interface CenteredModelResult {
  */
 export function centerModelAtOrigin(model: THREE.Object3D): CenteredModelResult {
   model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model);
+  const box = new THREE.Box3().setFromObject(model, true);
 
   if (box.isEmpty()) {
     throw new Error("EMPTY_MODEL_BOUNDS");
@@ -44,7 +44,7 @@ export function centerModelAtOrigin(model: THREE.Object3D): CenteredModelResult 
   const offsetGroup = new THREE.Group();
   offsetGroup.name = "ModelCenterOffset";
   offsetGroup.add(model);
-  model.position.sub(originalCenter);
+  offsetGroup.position.copy(originalCenter).negate();
 
   const pivotRoot = new THREE.Group();
   pivotRoot.name = "ModelPivotRoot";
@@ -60,37 +60,50 @@ export function centerModelAtOrigin(model: THREE.Object3D): CenteredModelResult 
   };
 }
 
-/**
- * Compute camera Z distance that fits a centred bounding box on both wide laptop screens
- * and narrow portrait phones with comfortable breathing room around the hologram.
+/** Fit a sphere against the narrower camera axis, including perspective depth.
+ * A sphere remains valid when the user rotates the entire assembly.
  */
-export function computeFitCameraDistance(
-  size: THREE.Vector3,
-  fovDegrees: number,
-  aspect: number,
-  padding = 1.45,
-): number {
-  const safeAspect = Math.max(aspect, 0.35);
-  const vFovRad = THREE.MathUtils.degToRad(fovDegrees);
-  const hFovRad = 2 * Math.atan(Math.tan(vFovRad / 2) * safeAspect);
-
-  const distForHeight = size.y / (2 * Math.tan(vFovRad / 2));
-  const distForWidth = Math.max(size.x, size.z) / (2 * Math.tan(hFovRad / 2));
-  const depthOffset = Math.max(size.x, size.z) * 0.5;
-
-  return Math.max(distForHeight, distForWidth) * padding + depthOffset;
+export function computeSphereFitDistance(radius: number, fovDegrees: number, aspect: number, padding = 1.1): number {
+  const verticalHalfFov = THREE.MathUtils.degToRad(fovDegrees) / 2;
+  const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * Math.max(aspect, 0.01));
+  return radius * padding / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov));
 }
 
-/** Measure at rest before animation. Include the ring and both swing extremes.
- * The support stays at the optical centre throughout the swing.
+/** Measure mesh bounds over the swing in the centred, unrotated assembly.
+ * The extra margin covers motion between sampled poses.
  */
-export function swingEnvelope(rest: THREE.Vector3, pivot: THREE.Object3D, angle: number) {
-  pivot.updateWorldMatrix(true, true);
-  const box = new THREE.Box3().setFromObject(pivot, true);
-  if (box.isEmpty()) return rest.clone();
-  const origin = pivot.getWorldPosition(new THREE.Vector3());
-  const halfWidth = Math.max(box.max.x - origin.x, origin.x - box.min.x);
-  const drop = Math.max(box.max.y - origin.y, origin.y - box.min.y);
-  const reach = halfWidth + drop * Math.sin(Math.min(Math.abs(angle), Math.PI / 2));
-  return new THREE.Vector3(Math.max(rest.x, 2 * (Math.abs(origin.x) + reach)), rest.y, rest.z);
+export function computeSwingRadius(root: THREE.Object3D, pivot: THREE.Object3D, angle: number): number {
+  const originalAngle = pivot.rotation.z;
+  const steps = 32;
+  let radius = 0;
+  let pivotRadius = 0;
+  const corner = new THREE.Vector3();
+  const pivotPosition = new THREE.Vector3();
+  const moving = new Set<THREE.Object3D>();
+  pivot.traverse((object) => moving.add(object));
+  try {
+    for (let step = 0; step <= steps; step++) {
+      pivot.rotation.z = -Math.abs(angle) + 2 * Math.abs(angle) * step / steps;
+      root.updateWorldMatrix(true, true);
+      pivot.getWorldPosition(pivotPosition);
+      root.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const box = mesh.geometry.boundingBox;
+        if (!box || box.isEmpty()) return;
+        for (let i = 0; i < 8; i++) {
+          corner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y,
+            i & 4 ? box.max.z : box.min.z).applyMatrix4(mesh.matrixWorld);
+          radius = Math.max(radius, corner.length());
+          if (moving.has(object)) pivotRadius = Math.max(pivotRadius, corner.distanceTo(pivotPosition));
+        }
+      });
+    }
+  } finally {
+    pivot.rotation.z = originalAngle;
+    root.updateWorldMatrix(true, true);
+  }
+  // Maximum displacement to the nearest sample for a rigid Z-axis rotation.
+  return radius + 2 * pivotRadius * Math.sin(Math.abs(angle) / (2 * steps));
 }
