@@ -7,6 +7,7 @@ import type { ControlAction, ModuleEntry, ViewerMode } from "../types/module";
 import { ModuleViewer } from "../viewer/ModuleViewer";
 import { ControlPad } from "./ControlPad";
 import { VoicePanel } from "./VoicePanel";
+import { routeHash } from "./navigation";
 
 interface ModulePageProps {
   module: ModuleEntry;
@@ -195,6 +196,8 @@ export function ModulePage({ module, onBackHome }: ModulePageProps) {
               {gesturesEnabled ? t("gestures.toggleOn") : t("gestures.toggleOff")}
             </button>
           )}
+
+          {mode === "screen" && <a className="btn btn-small" href={routeHash({ page: "hologram-setup", moduleId: module.id })}>{t("setup.title")}</a>}
 
           {mode === "hologram" ? (
             <VoicePanel moduleId={module.id} onAction={handleAction} compact />

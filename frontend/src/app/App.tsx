@@ -4,6 +4,7 @@ import { fetchHealth, fetchModules } from "../services/api";
 import type { HealthResponse, ModuleEntry } from "../types/module";
 import { LabLayout } from "./LabLayout";
 import { LandingPage } from "./LandingPage";
+import { HologramSetup } from "./HologramSetup";
 import { AboutPage, ProgressPage } from "./ProjectPages";
 import { Dashboard, Guide, Library, ServiceStatus } from "./LearningPages";
 import { ModulePage } from "./ModulePage";
@@ -56,6 +57,7 @@ export function App() {
     case "modules": content = <Library {...listProps} savedOnly={false} key="modules" />; break;
     case "saved": content = <Library {...listProps} savedOnly key="saved" />; break;
     case "guide": content = <Guide />; break;
+    case "hologram-setup": content = <HologramSetup moduleId={route.moduleId} />; break;
     case "about": content = <AboutPage />; break;
     case "progress": content = <ProgressPage modules={modules} history={history} loading={loading} error={error} />; break;
     case "status": content = <ServiceStatus health={health} checking={checking} onRefresh={() => void refreshHealth()} />; break;

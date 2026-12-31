@@ -4,7 +4,7 @@ import type { HealthResponse } from "../types/module";
 import { Icon, LabMark, type IconName } from "./Icons";
 import { routeHash, type Page, type Route } from "./navigation";
 
-const navigation: Array<{ page: Exclude<Page, "module" | "landing">; icon: IconName }> = [
+const navigation: Array<{ page: Exclude<Page, "module" | "landing" | "hologram-setup">; icon: IconName }> = [
   { page: "dashboard", icon: "dashboard" },
   { page: "modules", icon: "modules" },
   { page: "saved", icon: "saved" },
@@ -21,7 +21,7 @@ export function isServiceReady(health: HealthResponse | null): boolean {
 
 export function LabLayout({ route, health, children }: { route: Route; health: HealthResponse | null; children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const current = route.page === "module" ? "modules" : route.page;
+  const current = route.page === "module" ? "modules" : route.page === "hologram-setup" ? "guide" : route.page;
   const ready = isServiceReady(health);
   return <div className="lab-layout">
     <aside className="lab-sidebar">
@@ -50,7 +50,7 @@ export function LabLayout({ route, health, children }: { route: Route; health: H
     <div className="lab-main">
       <header className="lab-header">
         <div className="breadcrumb"><span>{t("app.brand")}</span><span aria-hidden="true">/</span>
-          <strong>{route.page === "module" ? t("nav.workspace") : route.page === "landing" ? t("app.brand") : t(`nav.${route.page}`)}</strong></div>
+          <strong>{route.page === "module" ? t("nav.workspace") : route.page === "hologram-setup" ? t("setup.title") : route.page === "landing" ? t("app.brand") : t(`nav.${route.page}`)}</strong></div>
         <a href="#/status" className="service-link"><span className={ready ? "status-dot ready" : "status-dot"} />
           {t(ready ? "status.ready" : "status.check")}</a>
       </header>

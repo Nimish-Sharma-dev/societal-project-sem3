@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-26 — Hologram setup guide
+
+- Added a three-step laptop and sheet positioning guide with a side-view light-path diagram. Linked it from the lab guide and Screen Mode toolbar.
+- Added route round-trip coverage. Physical box alignment remains unverified. Reviewed skills.md and AGENTS.md with no workflow changes.
+
 ## 2026-12-26 — Landing demonstration
 
 - Added an interactive SVG pendulum with length, pause and reset controls and a short guide to the lab workflow.

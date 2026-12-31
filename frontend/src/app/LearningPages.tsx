@@ -88,6 +88,8 @@ export function Guide() {
     <div className="guide-grid">{sections.map((section) => <section className="guide-detail" key={section.title}>
       <span className="module-row-icon"><Icon name={section.icon} /></span><h2>{t(section.title)}</h2><p>{t(section.text)}</p>
     </section>)}</div>
+    <p className="setup-link-row"><a className="btn btn-secondary" href="#/hologram-setup">
+      {t("setup.title")} <Icon name="arrow" size={17} /></a></p>
     <a className="btn btn-primary" href="#/modules">{t("dashboard.allModules")} <Icon name="arrow" size={17} /></a>
   </main>;
 }

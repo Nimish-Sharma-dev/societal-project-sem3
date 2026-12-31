@@ -43,6 +43,25 @@
     "play": "Play",
     "reset": "Reset swing"
   },
+  "setup": {
+    "title": "Hologram setup guide",
+    "subtitle": "Position the laptop and clear sheet for a single-sheet Pepper’s Ghost reflection.",
+    "diagram": "Side view showing a face-up laptop screen, an angled clear sheet and the viewer’s sightline.",
+    "caption": "Side view. The numbered markers match the three setup steps. The dashed line shows the light path.",
+    "steps": "Setup steps",
+    "step": "Step",
+    "laptop": "Place the laptop screen face up",
+    "laptopText": "Put the laptop on a stable surface. If its hinge allows it, open the screen flat so the display faces up beneath the box. If it cannot lie flat, use a box arrangement that matches the screen angle.",
+    "sheet": "Position the clear sheet",
+    "sheetText": "Place the single clear sheet at about 45° to the screen in a stable frame. Keep the bright model beneath the sheet and the surrounding area dark.",
+    "align": "Align the reflection",
+    "alignText": "Look through the front of the box at the sheet. Open Hologram Mode and toggle Vertical Flip until the reflected model is upright. Adjust the box position gently until the model is centred.",
+    "previous": "Previous",
+    "next": "Next",
+    "caution": "Never force the laptop hinge. Keep ventilation openings clear and secure the sheet before viewing. The exact angle depends on the box.",
+    "backModule": "Back to simulation",
+    "backGuide": "Back to lab guide"
+  },
   "nav": {
     "label": "Workspace",
     "openMenu": "Menu",

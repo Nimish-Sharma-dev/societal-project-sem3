@@ -227,7 +227,15 @@ h1, h2, h3, p { margin: 0; }
 .demo-control-row span { margin-right: auto; }
 .progress-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 26px; }
 .progress-number { display: block; color: var(--blue); font-size: 32px; line-height: 1.2; margin-top: 8px; }
+.setup-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+.setup-figure { margin: 0; border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; }
+.setup-diagram { display: block; width: 100%; }
+.setup-figure figcaption { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 10px; }
+.setup-step-tabs, .setup-step .feature-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.setup-step-tabs { margin-bottom: 16px; }
+.setup-link-row { margin: 16px 0; }
 @media (max-width: 850px) {
+  .setup-layout { grid-template-columns: 1fr; }
   .landing-demo { grid-template-columns: 1fr; }
   .landing-hero { grid-template-columns: 1fr; }
   .landing-visual { min-height: 0; max-height: 350px; }
