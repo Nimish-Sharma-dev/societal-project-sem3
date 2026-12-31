@@ -72,6 +72,8 @@ Knowledge graphs contain `nodes` (`id`, `label`, `keywords`, `summary`, optional
 
 The `HologramSetup.tsx` route provides a step-by-step side-view setup guide. The simulation links to it with the module ID so users can return to the module.
 
+The Screen Mode voice panel includes a resizable multiline question field. The compact hologram toolbar continues to use voice controls only.
+
 The landing demonstration uses a lightweight SVG and a small-angle pendulum illustration. It runs independently of the full Three.js module and respects the reduced-motion preference on entry.
 
 - `centerModelAtOrigin()` computes precise world-space `Box3` bounds at rest, validates dimensions, and offsets the inner `ModelCenterOffset` group by `-center`. The outer `ModelPivotRoot` group handles user rotation and scale.

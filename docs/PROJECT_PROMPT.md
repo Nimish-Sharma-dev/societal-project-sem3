@@ -49,3 +49,4 @@ Ask me for any missing files. Build and test one module first.
 
 - Add a simple demonstration of how the project works on the landing page.
 - Add guidance on positioning the laptop for the hologram.
+- Make the chat box bigger.

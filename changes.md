@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-12-26 — Larger tutor chat
+
+- Enlarged the Screen Mode tutor panel on desktop and replaced the single-line question input with a resizable multiline field.
+- Increased answer text size and spacing. Compact hologram voice controls remain unchanged.
+- Typecheck, 29 tests and production build passed. Browser layout and physical phone testing remain pending. Reviewed skills.md and AGENTS.md.
+
 ## 2026-12-26 — Hologram setup guide
 
 - Added a three-step laptop and sheet positioning guide with a side-view light-path diagram. Linked it from the lab guide and Screen Mode toolbar.

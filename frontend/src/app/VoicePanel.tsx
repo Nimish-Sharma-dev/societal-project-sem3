@@ -215,7 +215,7 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
   }
 
   return (
-    <section className="panel-section" aria-label={t("voice.heading")}>
+    <section className="panel-section chat-panel" aria-label={t("voice.heading")}>
       <div className="section-header">
         <h2>{t("voice.heading")}</h2>
         {talkButton}
@@ -277,9 +277,9 @@ export function VoicePanel({ moduleId, onAction, compact = false }: VoicePanelPr
           {t("voice.typedLabel")}
         </label>
         <div className="typed-row">
-          <input
+          <textarea
             id="typed-question-input"
-            type="text"
+            rows={4}
             value={typedQuestion}
             onChange={(e) => setTypedQuestion(e.target.value)}
             placeholder={t("voice.typedPlaceholder")}

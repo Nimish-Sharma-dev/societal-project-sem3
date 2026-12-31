@@ -10,6 +10,8 @@ The landing page includes an interactive pendulum demonstration. Adjust its leng
 
 Open **Hologram setup guide** from the lab guide or a simulation’s Screen Mode toolbar for a side-view diagram and steps for positioning the laptop and clear sheet.
 
+The Screen Mode tutor has a larger, resizable multiline question box and more room for answers on wide screens.
+
 The first end-to-end module (**Simple Pendulum**) is implemented and verified locally:
 
 - Home page listing modules from `frontend/public/modules/catalog.json` (served via `/api/modules` with static fallback).
