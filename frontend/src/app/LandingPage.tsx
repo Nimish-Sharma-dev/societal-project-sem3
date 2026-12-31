@@ -1,6 +1,7 @@
 import { t } from "../locales";
 import { Icon, LabMark } from "./Icons";
 import { routeHash } from "./navigation";
+import { LandingDemo } from "./LandingDemo";
 
 function HologramArt() {
   return <svg className="landing-art" viewBox="0 0 520 440" aria-hidden="true">
@@ -86,6 +87,7 @@ export function LandingPage() {
           <div><h2>{t(feature.title)}</h2><p>{t(feature.text)}</p></div>
         </article>)}
       </section>
+      <LandingDemo />
     </main>
   </div>;
 }

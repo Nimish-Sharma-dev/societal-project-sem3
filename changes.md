@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-26 — Landing demonstration
+
+- Added an interactive SVG pendulum with length, pause and reset controls and a short guide to the lab workflow.
+- Typecheck, 29 tests and production build passed. Browser interaction remains unverified. Reviewed skills.md and AGENTS.md with no workflow changes.
+
 ## 2026-12-26 — Pendulum render accuracy
 
 - Corrected inward-facing triangles on the bob and pivot pin, increased bob tessellation, and regenerated the GLB.

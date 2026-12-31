@@ -44,3 +44,7 @@ Ask me for any missing files. Build and test one module first.
 ### 2026-12-26 — Render accuracy
 
 - Improve render accuracy and push the changes.
+
+### 2026-12-26 — Landing demonstration
+
+- Add a simple demonstration of how the project works on the landing page.

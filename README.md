@@ -6,6 +6,8 @@ A local-first physics learning demo for students in tier 2 and tier 3 cities. St
 
 The entry page introduces the project and offers a **Go to dashboard** link. No login is required. The white learning workspace includes a dashboard, searchable module library, saved modules, learning activity, a lab guide, an About the project page and local service status. Learning activity shows recent and saved modules on the current browser. The simulation stays in the main workspace with controls alongside it on wide screens and below it on phones. Hologram mode uses the full black display with a compact toolbar.
 
+The landing page includes an interactive pendulum demonstration. Adjust its length to see the ideal period change, or pause and reset the swing.
+
 The first end-to-end module (**Simple Pendulum**) is implemented and verified locally:
 
 - Home page listing modules from `frontend/public/modules/catalog.json` (served via `/api/modules` with static fallback).

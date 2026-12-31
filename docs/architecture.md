@@ -70,6 +70,8 @@ Knowledge graphs contain `nodes` (`id`, `label`, `keywords`, `summary`, optional
 
 ## Rendering and interaction
 
+The landing demonstration uses a lightweight SVG and a small-angle pendulum illustration. It runs independently of the full Three.js module and respects the reduced-motion preference on entry.
+
 - `centerModelAtOrigin()` computes precise world-space `Box3` bounds at rest, validates dimensions, and offsets the inner `ModelCenterOffset` group by `-center`. The outer `ModelPivotRoot` group handles user rotation and scale.
 - `computeSwingRadius()` samples the pivot motion and adds a margin for motion between samples. `computeSphereFitDistance()` fits that radius against the narrower camera field of view, keeping the default view stable during rotation on laptop and portrait screens.
 - `ControlStore` provides unified actions: `rotateLeft`, `rotateRight`, `zoomIn`, `zoomOut`, `stop`, `start`, and `reset`, plus continuous clamped deltas for touch drag and hand gestures.

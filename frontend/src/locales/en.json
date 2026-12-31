@@ -29,6 +29,20 @@
     "featureLocal": "Local voice tutor",
     "featureLocalText": "Ask questions by voice or text. Learning tools run locally after setup."
   },
+  "demo": {
+    "kicker": "Try a mini demonstration",
+    "title": "See the lab in action",
+    "description": "Change the pendulum length below and watch its ideal swing period change. The full lab adds a 3D model and local questions.",
+    "stepExplore": "Open a module from the dashboard.",
+    "stepControl": "Rotate, zoom or pause the 3D simulation.",
+    "stepAsk": "Ask a question by voice or text.",
+    "diagram": "Illustration of a swinging pendulum",
+    "length": "Pendulum length",
+    "period": "Ideal period",
+    "pause": "Pause",
+    "play": "Play",
+    "reset": "Reset swing"
+  },
   "nav": {
     "label": "Workspace",
     "openMenu": "Menu",

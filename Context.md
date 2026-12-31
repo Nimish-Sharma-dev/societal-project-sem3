@@ -2,6 +2,8 @@
 
 ## Current state
 
+The landing page includes a lightweight interactive pendulum illustration with length, pause and reset controls. Its displayed period uses the ideal small-angle formula.
+
 The pendulum GLB has corrected face winding for the bob and pivot pin. Camera framing now accounts for the swing and arbitrary viewer rotation. Geometry and projection checks run in the frontend test suite. Physical reflection and visual hardware checks remain pending.
 
 The frontend opens on a responsive project introduction with a direct dashboard link and no login. The white learning workspace includes a dashboard, searchable library, saved modules, learning activity, project information, guide and service status pages. Learning activity summarizes saved modules and up to ten recent visits from browser storage. The screen viewer remains black for the simulation and the hologram view retains its full-display layout.
